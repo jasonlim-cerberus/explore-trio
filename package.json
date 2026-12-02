@@ -1,0 +1,19 @@
+{
+  "name": "trio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trio and Quad: one macOS window with a prompt bar that sends the same prompt to several coding agents side by side (Claude Code, Codex, Antigravity, plus optional open models)",
+  "main": "app/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "quad": "TRIO_MODE=quad electron ."
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.10.0",
+    "@xterm/xterm": "5.5.0",
+    "node-pty": "1.1.0"
+  },
+  "devDependencies": {
+    "electron": "44.4.5"
+  }
+}

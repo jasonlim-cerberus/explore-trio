@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.pyc
+*.bak*
+.DS_Store
+.env*
+layout-state.json
+quad-layout-state.json
+saved-sessions/
+window-panes/

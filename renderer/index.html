@@ -1,0 +1,306 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: file: blob:">
+  <title>Trio</title>
+  <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dock-top">
+  <!-- Permanent macOS window titlebar so traffic lights never shift when docking top/bottom -->
+  <div id="window-titlebar">
+    <div class="traffic-spacer"></div>
+    <div class="brand">TRIO</div>
+    <div id="cwd-badge">~</div>
+    <div id="session-name-wrap" title="Name this Trio session (⌘T · syncs with Agent OneTab)">
+      <span class="session-name-icon" aria-hidden="true">✎</span>
+      <input
+        id="session-name-input"
+        type="text"
+        placeholder="Name session… (⌘T)"
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <button type="button" id="session-name-clear-btn" hidden title="Clear session name">✕</button>
+    </div>
+    <div class="shortcuts-hint">
+      <span><kbd>Enter</kbd> send</span>
+      <span><kbd>⌥⇧Enter</kbd> override/flush</span>
+      <span><kbd>⌥/⇧+Enter</kbd> newline</span>
+      <span><kbd>⌘T</kbd> title</span>
+      <span><kbd>⌘D</kbd> split H/V</span>
+      <span><kbd>⌘⇧1/2/3</kbd> hide/show</span>
+      <span><kbd>⌘S</kbd> save IDs</span>
+      <span><kbd>⌘O</kbd> load IDs</span>
+      <span><kbd>⌘R</kbd> refresh</span>
+      <span><kbd>⌘⇧R</kbd> restart</span>
+      <span class="trio-only"><kbd>⌘⌥Q</kbd> to Quad</span>
+      <span><kbd>⌘⇧T</kbd> theme</span>
+      <span><kbd>⌘L</kbd> focus bar</span>
+      <span><kbd>⌘1</kbd><kbd>⌘2</kbd><kbd>⌘3</kbd> focus agent</span>
+    </div>
+  </div>
+
+  <div id="workspace-root">
+    <!-- Prompt Broadcast Bar (can be docked at top or bottom via drag or button) -->
+    <section id="prompt-panel">
+      <div id="prompt-toolbar" title="Drag to move Prompt Bar to Top or Bottom">
+        <span class="drag-grip">⠿</span>
+        <span class="targets-label">Agents:</span>
+        <div class="targets-group">
+          <div class="agent-chip" id="chip-claude" data-agent="claude" title="Drag to reorder panes">
+            <button type="button" class="target-pill active" data-target="claude" title="Click to hide/show Claude Code (Option-click to toggle broadcast target; drag to reorder)">
+              <span class="dot dot-claude"></span> Claude Code
+            </button>
+            <button type="button" class="vis-toggle-btn" data-vis="claude" title="Hide / Show Claude Code pane">Hide</button>
+          </div>
+          <div class="agent-chip" id="chip-codex" data-agent="codex" title="Drag to reorder panes">
+            <button type="button" class="target-pill active" data-target="codex" title="Click to hide/show Codex (Option-click to toggle broadcast target; drag to reorder)">
+              <span class="dot dot-codex"></span> Codex
+            </button>
+            <button type="button" class="vis-toggle-btn" data-vis="codex" title="Hide / Show Codex pane">Hide</button>
+          </div>
+          <div class="agent-chip" id="chip-agy" data-agent="agy" title="Drag to reorder panes">
+            <button type="button" class="target-pill active" data-target="agy" title="Click to hide/show Antigravity (Option-click to toggle broadcast target; drag to reorder)">
+              <span class="dot dot-agy"></span> Antigravity
+            </button>
+            <button type="button" class="vis-toggle-btn" data-vis="agy" title="Hide / Show Antigravity pane">Hide</button>
+          </div>
+          <div class="agent-chip quad-only" id="chip-kimi" data-agent="kimi" hidden>
+            <button type="button" class="target-pill" data-target="kimi">
+              <span class="dot dot-kimi"></span> Kimi
+            </button>
+            <button type="button" class="vis-toggle-btn" data-vis="kimi" title="Show / Hide Kimi K3.1 Pro pane">+ Show</button>
+          </div>
+          <div class="agent-chip quad-only" id="chip-deepseek" data-agent="deepseek" hidden>
+            <button type="button" class="target-pill" data-target="deepseek">
+              <span class="dot dot-deepseek"></span> DeepSeek
+            </button>
+            <button type="button" class="vis-toggle-btn" data-vis="deepseek" title="Show / Hide DeepSeek V4.1 Flash pane">+ Show</button>
+          </div>
+          <div class="agent-chip quad-only" id="chip-inkling" data-agent="inkling" hidden>
+            <button type="button" class="target-pill" data-target="inkling">
+              <span class="dot dot-inkling"></span> Inkling
+            </button>
+            <button type="button" class="vis-toggle-btn" data-vis="inkling" title="Show / Hide Inkling 2 Small pane">+ Show</button>
+          </div>
+          <div class="agent-chip quad-only" id="chip-glm" data-agent="glm" hidden>
+            <button type="button" class="target-pill" data-target="glm">
+              <span class="dot dot-glm"></span> GLM
+            </button>
+            <button type="button" class="vis-toggle-btn" data-vis="glm" title="Show / Hide GLM 5.3 pane">+ Show</button>
+          </div>
+          <button type="button" id="show-all-panes-btn" class="show-all-btn" hidden title="Show all 3 agent panes (⌘⇧0)">
+            Show All 3
+          </button>
+        </div>
+        <div id="last-sent" hidden></div>
+        <div class="dock-controls">
+          <button type="button" id="save-sessions-btn" class="session-action-btn" title="Copy & save all 3 conversation IDs (⌘S)">
+            Save IDs ⌘S
+          </button>
+          <button type="button" id="load-sessions-btn" class="session-action-btn" title="Load & resume conversations from the 3-line format (⌘O)">
+            Load IDs ⌘O
+          </button>
+          <button type="button" id="refresh-window-btn" class="session-action-btn" title="Reload this Trio window in case of bugs, keeping the same 3 conversations (⌘R)">
+            Refresh ⌘R
+          </button>
+          <button type="button" id="restart-window-btn" class="session-action-btn" title="Open a fresh Trio window with brand-new conversations for all 3 agents (⌘⇧R)">
+            Restart ⌘⇧R
+          </button>
+          <button type="button" id="scroll-bottom-all-btn" class="session-action-btn" title="Scroll all agent panes to the bottom of their conversations (⌘⇧B or /bottom)">
+            ↓ Bottom All
+          </button>
+          <div class="split-switch" id="split-toggle-btn" role="group" aria-label="Split Orientation">
+            <button type="button" id="split-vertical-btn" class="split-opt-btn active" data-split="vertical" title="Vertical split: side-by-side columns (⌘D)">
+              ▥ Vertical
+            </button>
+            <button type="button" id="split-horizontal-btn" class="split-opt-btn" data-split="horizontal" title="Horizontal split: stacked rows (⌘D)">
+              ▤ Horizontal
+            </button>
+            <button type="button" id="split-grid-btn" class="split-opt-btn quad-only" data-split="grid" hidden title="Grid split: all visible panes in a 2-row grid (⌘D)">
+              ⊞ Grid
+            </button>
+            <button type="button" id="split-hybrid-btn" class="split-opt-btn quad-only" data-split="hybrid" hidden title="Hybrid split: 3 agents vertical + open models in squares (⌘D)">
+              ◫ Hybrid
+            </button>
+          </div>
+          <button type="button" id="theme-toggle-btn" title="Toggle Light / Dark Mode (⌘⇧T)">
+            ☀️ Light
+          </button>
+          <button type="button" id="dock-toggle-btn" title="Move prompt bar to bottom / top (or drag this bar)">
+            Move to Bottom ↓
+          </button>
+          <button type="button" id="equalize-cols-btn" title="Equalize sizes of visible panes">
+            Equalize
+          </button>
+        </div>
+      </div>
+
+      <div id="attachments-bar" hidden>
+        <div id="attachments-list"></div>
+        <button type="button" id="attachments-clear-btn" title="Remove all queued attachments">Clear all</button>
+      </div>
+
+      <div id="composer-row">
+        <div id="prompt-input-wrap">
+          <div id="prompt-highlight-backdrop" aria-hidden="true"></div>
+          <textarea
+            id="prompt-input"
+            placeholder="Type a prompt to send to all selected agents… (Enter to submit, ⌘V or drag-and-drop to attach images/files, ⌘T to edit title, {model} → claude/codex/antigravity, {ids} → all session IDs)"
+            autofocus
+          ></textarea>
+        </div>
+        <input type="file" id="attach-file-input" multiple hidden />
+        <button id="attach-btn" type="button" title="Attach images or files to send to selected agents (⌘U, or paste with ⌘V, or drag & drop)">📎 Attach</button>
+        <button id="send-btn" type="button" title="Send prompt to selected agents (Enter)">Send to All 3 ↵</button>
+        <button id="send-now-btn" type="button" title="Immediately send & override queue (⌥⇧Enter) — or when input is blank, immediately flush queued messages">⚡ Override ⌥⇧↵</button>
+      </div>
+    </section>
+
+    <!-- Horizontal splitter between Prompt Bar and Agent Panes (drag up/down to resize prompt height) -->
+    <div id="prompt-resizer" title="Drag up/down to resize prompt bar height">
+      <div class="resizer-pill"></div>
+    </div>
+
+    <!-- 3 Agent Panes with draggable dividers and draggable headers to reorder -->
+    <main id="panes-container">
+      <section class="pane-col pane-claude" id="col-claude" data-pane="claude">
+        <div class="pane-header" data-pane-header="claude" title="Drag header to reorder panes">
+          <div class="pane-badge badge-claude">CLAUDE CODE</div>
+          <span class="pane-sub" id="sub-claude">--permission-mode auto</span>
+          <button class="scroll-bottom-btn" data-scroll-bottom="claude" title="Scroll Claude Code to the bottom (Shift-click to scroll all 3 panes)">↓ Bottom</button>
+          <button class="refresh-btn" data-refresh="claude" title="Reload Claude Code terminal in case of bugs, keeping the same conversation">Refresh</button>
+          <button class="restart-btn" data-restart="claude" title="Start a brand-new Claude Code conversation in this pane">Restart</button>
+          <button class="hide-pane-btn" data-hide="claude" title="Hide Claude Code pane">Hide ✕</button>
+        </div>
+        <div class="term-wrap" id="term-claude"></div>
+        <div class="exit-banner" id="banner-claude" hidden></div>
+      </section>
+
+      <div class="col-resizer" id="resizer-1-2" data-index="0" title="Drag to resize panes (double-click to equalize)"></div>
+
+      <section class="pane-col pane-codex" id="col-codex" data-pane="codex">
+        <div class="pane-header" data-pane-header="codex" title="Drag header to reorder panes">
+          <div class="pane-badge badge-codex">CODEX</div>
+          <span class="pane-sub" id="sub-codex">--yolo</span>
+          <button class="scroll-bottom-btn" data-scroll-bottom="codex" title="Scroll Codex to the bottom (Shift-click to scroll all 3 panes)">↓ Bottom</button>
+          <button class="refresh-btn" data-refresh="codex" title="Reload Codex terminal in case of bugs, keeping the same conversation">Refresh</button>
+          <button class="restart-btn" data-restart="codex" title="Start a brand-new Codex conversation in this pane">Restart</button>
+          <button class="hide-pane-btn" data-hide="codex" title="Hide Codex pane">Hide ✕</button>
+        </div>
+        <div class="term-wrap" id="term-codex"></div>
+        <div class="exit-banner" id="banner-codex" hidden></div>
+      </section>
+
+      <div class="col-resizer" id="resizer-2-3" data-index="1" title="Drag to resize panes (double-click to equalize)"></div>
+
+      <section class="pane-col pane-agy" id="col-agy" data-pane="agy">
+        <div class="pane-header" data-pane-header="agy" title="Drag header to reorder panes">
+          <div class="pane-badge badge-agy">ANTIGRAVITY</div>
+          <span class="pane-sub" id="sub-agy">--dangerously-skip-permissions</span>
+          <button class="scroll-bottom-btn" data-scroll-bottom="agy" title="Scroll Antigravity to the bottom (Shift-click to scroll all 3 panes)">↓ Bottom</button>
+          <button class="refresh-btn" data-refresh="agy" title="Reload Antigravity terminal in case of bugs, keeping the same conversation">Refresh</button>
+          <button class="restart-btn" data-restart="agy" title="Start a brand-new Antigravity conversation in this pane">Restart</button>
+          <button class="hide-pane-btn" data-hide="agy" title="Hide Antigravity pane">Hide ✕</button>
+        </div>
+        <div class="term-wrap" id="term-agy"></div>
+        <div class="exit-banner" id="banner-agy" hidden></div>
+      </section>
+
+      <div class="col-resizer quad-only" id="resizer-3-4" data-index="2" hidden title="Drag to resize panes (double-click to equalize)"></div>
+
+      <section class="pane-col pane-kimi quad-only" id="col-kimi" data-pane="kimi" hidden>
+        <div class="pane-header" data-pane-header="kimi" title="Drag header to reorder panes">
+          <div class="pane-badge badge-kimi">KIMI K3.1 PRO</div>
+          <span class="pane-sub" id="sub-kimi">ECI 162 · $4/$20 · 256k · TEE</span>
+          <button class="scroll-bottom-btn" data-scroll-bottom="kimi" title="Scroll Kimi to bottom">↓ Bottom</button>
+          <button class="refresh-btn" data-refresh="kimi" title="Reload Kimi terminal">Refresh</button>
+          <button class="restart-btn" data-restart="kimi" title="Start a fresh Kimi session">Restart</button>
+          <button class="hide-pane-btn" data-hide="kimi" title="Hide Kimi pane">Hide ✕</button>
+        </div>
+        <div class="term-wrap" id="term-kimi"></div>
+        <div class="exit-banner" id="banner-kimi" hidden></div>
+      </section>
+
+      <div class="col-resizer quad-only" id="resizer-4-5" data-index="3" hidden title="Drag to resize panes (double-click to equalize)"></div>
+
+      <section class="pane-col pane-deepseek quad-only" id="col-deepseek" data-pane="deepseek" hidden>
+        <div class="pane-header" data-pane-header="deepseek" title="Drag header to reorder panes">
+          <div class="pane-badge badge-deepseek">DEEPSEEK V4.1 FLASH</div>
+          <span class="pane-sub" id="sub-deepseek">ECI 159 · $0.60/$1.45 · 1M · TEE</span>
+          <button class="scroll-bottom-btn" data-scroll-bottom="deepseek" title="Scroll DeepSeek to bottom">↓ Bottom</button>
+          <button class="refresh-btn" data-refresh="deepseek" title="Reload DeepSeek terminal">Refresh</button>
+          <button class="restart-btn" data-restart="deepseek" title="Start a fresh DeepSeek session">Restart</button>
+          <button class="hide-pane-btn" data-hide="deepseek" title="Hide DeepSeek pane">Hide ✕</button>
+        </div>
+        <div class="term-wrap" id="term-deepseek"></div>
+        <div class="exit-banner" id="banner-deepseek" hidden></div>
+      </section>
+
+      <div class="col-resizer quad-only" id="resizer-5-6" data-index="4" hidden title="Drag to resize panes (double-click to equalize)"></div>
+
+      <section class="pane-col pane-inkling quad-only" id="col-inkling" data-pane="inkling" hidden>
+        <div class="pane-header" data-pane-header="inkling" title="Drag header to reorder panes">
+          <div class="pane-badge badge-inkling">INKLING 2 SMALL</div>
+          <span class="pane-sub" id="sub-inkling">ECI ~157 · $0.30/$1 · 512k · TEE</span>
+          <button class="scroll-bottom-btn" data-scroll-bottom="inkling" title="Scroll Inkling to bottom">↓ Bottom</button>
+          <button class="refresh-btn" data-refresh="inkling" title="Reload Inkling terminal">Refresh</button>
+          <button class="restart-btn" data-restart="inkling" title="Start a fresh Inkling session">Restart</button>
+          <button class="hide-pane-btn" data-hide="inkling" title="Hide Inkling pane">Hide ✕</button>
+        </div>
+        <div class="term-wrap" id="term-inkling"></div>
+        <div class="exit-banner" id="banner-inkling" hidden></div>
+      </section>
+
+      <div class="col-resizer quad-only" id="resizer-6-7" data-index="5" hidden title="Drag to resize panes (double-click to equalize)"></div>
+
+      <section class="pane-col pane-glm quad-only" id="col-glm" data-pane="glm" hidden>
+        <div class="pane-header" data-pane-header="glm" title="Drag header to reorder panes">
+          <div class="pane-badge badge-glm">GLM 5.3</div>
+          <span class="pane-sub" id="sub-glm">ECI 157 · $1.80/$5.75 · 1M · TEE</span>
+          <button class="scroll-bottom-btn" data-scroll-bottom="glm" title="Scroll GLM 5.3 to bottom">↓ Bottom</button>
+          <button class="refresh-btn" data-refresh="glm" title="Reload GLM 5.3 terminal">Refresh</button>
+          <button class="restart-btn" data-restart="glm" title="Start a fresh GLM 5.3 session">Restart</button>
+          <button class="hide-pane-btn" data-hide="glm" title="Hide GLM 5.3 pane">Hide ✕</button>
+        </div>
+        <div class="term-wrap" id="term-glm"></div>
+        <div class="exit-banner" id="banner-glm" hidden></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Save / Load Sessions Modal -->
+  <div id="sessions-modal-backdrop" hidden>
+    <div id="sessions-modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <span id="sessions-modal-title">Save / Load Trio Conversations</span>
+        <button type="button" id="sessions-modal-close" title="Close (Esc)">✕</button>
+      </div>
+      <div class="modal-desc" id="sessions-modal-desc">
+        Format:
+      </div>
+      <textarea
+        id="sessions-modal-textarea"
+        spellcheck="false"
+        placeholder="Claude Code: <session-id>&#10;Codex: <session-id>&#10;Antigravity: <session-id>"
+      ></textarea>
+      <div class="modal-footer">
+        <span id="sessions-modal-status"></span>
+        <div class="modal-actions">
+          <button type="button" id="sessions-modal-copy-btn">Copy Block</button>
+          <button type="button" id="sessions-modal-load-btn" class="primary-btn">Load & Resume All 3 ↵</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dock-drop-indicator" hidden></div>
+  <div id="model-hover-card" hidden aria-hidden="true"></div>
+
+  <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
