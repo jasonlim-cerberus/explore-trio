@@ -1,0 +1,20 @@
+[Unit]
+Description=Persistent Trio shared workspace
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/home/trio-access/workspace
+
+[Service]
+Type=exec
+User=trio-access
+Group=trio-access
+WorkingDirectory=/home/trio-access/workspace
+Environment=HOME=/home/trio-access
+Environment=PATH=/opt/trio/bin:/usr/local/bin:/usr/bin:/bin
+UMask=0077
+ExecStart=/opt/trio/bin/trio-workspace --supervise
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

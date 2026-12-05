@@ -1,0 +1,12 @@
+[Unit]
+Description=Identity directory for the Trio mutual-TLS gateway
+
+[Socket]
+ListenStream=/run/trio-identity.sock
+SocketUser=nginx
+SocketMode=0600
+Accept=yes
+MaxConnections=50
+
+[Install]
+WantedBy=sockets.target

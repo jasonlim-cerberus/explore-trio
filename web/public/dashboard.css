@@ -1,0 +1,38 @@
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif;color:CanvasText;background:Canvas}
+*{box-sizing:border-box}body{margin:0}main{width:min(100% - 2rem,64rem);margin:2rem auto 5rem}h1{font-size:2rem;margin:.5rem 0 1.3rem}
+a{color:LinkText}form{display:flex;align-items:end;flex-wrap:wrap;gap:.75rem}label{display:grid;gap:.22rem;font-size:.87rem;font-weight:550;min-width:0}
+.query{flex:1 1 13rem}select,input,button{font:inherit;padding:.55rem .7rem;border:1px solid color-mix(in srgb, CanvasText 36%, Canvas);border-radius:.35rem;background:Canvas;color:CanvasText}
+select{max-width:16rem;width:100%}button:not(:disabled),summary{cursor:pointer}button:disabled{opacity:.5}#notice,.metadata,small{color:color-mix(in srgb, CanvasText 72%, Canvas)}
+details{border-top:1px solid color-mix(in srgb,CanvasText 23%,Canvas);padding:.8rem 0}summary{overflow-wrap:anywhere}.metadata{font-size:.85rem;display:block}summary strong{font-weight:600}.snippet{margin:.25rem 0;font-size:.9rem}.messages{padding-left:.8rem;border-left:2px solid color-mix(in srgb,CanvasText 22%,Canvas)}
+.message{margin:1.1rem 0}.message h3{font-size:.9rem;margin:0 0 .3rem}.message p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}#more{margin-top:1rem}
+@media(max-width:42rem){main{margin-top:1rem}form label{flex:1 1 42%}form .query{flex:2 1 70%}}
+[hidden] { display: none !important; }
+#modal-jobs{margin-bottom:1.1rem}
+#job-form{margin:1rem 0;align-items:flex-end}
+#job-kind{max-width:100%}
+#job-sandbox{display:flex;flex-wrap:wrap;gap:.7rem;min-width:0;border:0;margin:0;padding:0;width:100%}
+#job-sandbox legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#job-sandbox p,#job-plan{flex-basis:100%;margin:0}
+#job-form .job-command{flex:1 0 100%}
+#job-form textarea,#job-review{font:inherit;color:CanvasText;background:Canvas;border:1px solid color-mix(in srgb,CanvasText 36%,Canvas);border-radius:.5rem;padding:.65rem}
+#job-form textarea,#job-preview{font-family:ui-monospace,monospace}
+#job-form input{width:8rem;max-width:100%}
+#job-review{width:min(39rem,94vw);max-height:90dvh;padding:1.15rem 1.35rem}
+#job-review h2{font-size:1.3rem;line-height:1.25;margin:.2rem 0 1rem}
+#job-review p{margin:.65rem 0}
+.job-facts{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem;font-size:.92rem}
+.job-facts dt,.job-history-meta,#job-assumptions{color:color-mix(in srgb,CanvasText 75%,Canvas)}
+.job-facts dd{margin:0;overflow-wrap:anywhere}
+#job-price{font-weight:650}
+#job-assumptions,.job-history-meta,#job-binding{font-size:.88rem}
+#job-digest{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.job-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+#job-approve{background:CanvasText;color:Canvas}
+#job-review::backdrop{background:rgb(15 24 32 / .55)}
+#job-preview,.job-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30dvh;overflow:auto;background:color-mix(in srgb,CanvasText 6%,Canvas);padding:.6rem}
+#job-history{list-style:none;padding:0;overflow-wrap:anywhere}
+#job-history li{padding:.55rem 0;border-bottom:1px solid color-mix(in srgb,CanvasText 19%,Canvas)}
+#job-history li p{margin:.25rem 0}
+#job-history details{border:0;padding:.15rem 0}
+.job-result>strong{display:block;margin-top:.6rem}
+.job-answer{white-space:pre-wrap}

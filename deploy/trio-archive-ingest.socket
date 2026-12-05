@@ -1,0 +1,12 @@
+[Unit]
+Description=Write-only Trio private transcript intake
+
+[Socket]
+ListenStream=/run/trio-archive-ingest.sock
+SocketUser=trio-archive
+SocketGroup=trio-access
+SocketMode=0620
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

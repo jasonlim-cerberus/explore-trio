@@ -1,0 +1,24 @@
+policy_module(trio_identity, 1.0)
+
+type trio_identity_t;
+type trio_identity_exec_t;
+init_daemon_domain(trio_identity_t, trio_identity_exec_t)
+init_nnp_daemon_domain(trio_identity_t)
+
+type trio_identity_data_t;
+files_type(trio_identity_data_t)
+manage_dirs_pattern(trio_identity_t, trio_identity_data_t, trio_identity_data_t)
+manage_files_pattern(trio_identity_t, trio_identity_data_t, trio_identity_data_t)
+files_search_var_lib(trio_identity_t)
+
+corecmd_exec_bin(trio_identity_t)
+libs_use_shared_libs(trio_identity_t)
+libs_use_ld_so(trio_identity_t)
+files_read_usr_files(trio_identity_t)
+miscfiles_read_localization(trio_identity_t)
+dev_read_urand(trio_identity_t)
+allow trio_identity_t self:unix_stream_socket connected_stream_socket_perms;
+gen_require(`
+    type httpd_t;
+')
+allow httpd_t trio_identity_t:unix_stream_socket connectto;

@@ -1,0 +1,38 @@
+#!/bin/bash
+set -eu
+export PATH="/opt/trio/bin:/usr/local/bin:/usr/bin:/bin"
+umask 077
+if ! [[ -t 0 && -t 1 ]]; then
+    echo "Connect with an interactive terminal (ssh -t)." >&2
+    exit 1
+fi
+cd "$HOME/workspace"
+choice=
+if [[ ${1:-} == --browser ]]; then choice=1; fi
+while true; do
+    if [[ -z $choice ]]; then
+        printf '\nTrio workspace\n  1  Open or rejoin Trio\n  2  Sign in to Claude\n  3  Sign in to Codex\n  4  Sign in to Antigravity\n  5  Sign in to Codex with an OpenAI API key\n  q  Disconnect\n'
+        read -r -p 'Choice > ' choice || exit 0
+    fi
+    case "$choice" in
+        1)
+            /opt/trio/bin/trio-workspace
+            session=$(/usr/bin/python3 /opt/trio/app/trio_web.py --default-room)
+            tmux -L trio attach-session -t "=${session}" || true
+            ;;
+        2) trio --login claude || true ;;
+        3) trio --login codex || true ;;
+        4) trio --login agy || true ;;
+        5)
+            IFS= read -r -s -p 'OpenAI API key (hidden): ' api_key || exit 0
+            printf '\n'
+            if [[ -n $api_key ]]; then
+                mkdir -p "$HOME/.trio/profiles/codex"
+                printf '%s' "$api_key" | CODEX_HOME="$HOME/.trio/profiles/codex" codex login --with-api-key || true
+            fi
+            unset api_key
+            ;;
+        q|Q) exit 0 ;;
+    esac
+    choice=
+done

@@ -1,0 +1,18 @@
+[Unit]
+Description=Resolve a Trio workspace identity
+
+[Service]
+User=trio-identity
+Group=trio-identity
+StateDirectory=trio-identity
+StateDirectoryMode=0700
+ExecStart=/opt/trio/app/trio_identity.py --serve
+StandardInput=socket
+UMask=0077
+RuntimeMaxSec=12
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict

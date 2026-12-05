@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f6fb"><title>CAIS Workspace</title>
+  <link rel="icon" type="image/png" href="/logos/cais.png"><link rel="stylesheet" href="/vendor/xterm.css"><link rel="stylesheet" href="/style.css">
+  <script defer src="/vendor/xterm.js"></script><script defer src="/vendor/fit.js"></script><script defer src="/vendor/markdown-it.min.js"></script><script defer src="/synthesis.js"></script><script defer src="/app.js"></script>
+</head>
+<body>
+<header><img src="/logos/cais.png" alt="Center for AI Safety" width="36" height="36"><span id="status" role="status"></span><button id="logout" hidden>Sign out</button></header>
+<main id="entry">
+  <section class="card"><h1 id="entry-heading">Shared workspace</h1>
+  <button id="google-signin" hidden>Continue with Google</button>
+  <form id="login" hidden><label for="password">Workspace password</label><input id="password" type="password" autocomplete="current-password" required disabled><button id="join" disabled>Open workspace</button></form>
+  <div id="private-route" hidden><p>Open the VM from its private network or VPN. Sign in as <strong>trio-access</strong> with the workspace password.</p>
+  <a class="action" id="vm-link" href="https://10.64.0.153:9090/" rel="noreferrer">Open VM terminal <span aria-hidden="true">↗</span></a>
+  <details><summary>Connecting through SSH?</summary><p>On your laptop, forward the browser port through your usual VM login. Replace HOST with your SSH hostname.</p><pre>ssh -N -L 9090:localhost:9090 opc@HOST</pre><p>Keep SSH running and open <a href="https://localhost:9090/" rel="noreferrer">the local terminal</a>.</p></details></div>
+  <p id="notice" role="status"></p>
+  </section>
+</main>
+<main id="workspace" aria-label="Workspace" hidden>
+  <div class="workspace-bar">
+    <div class="session-controls">
+      <select id="sessions" aria-label="Active session" disabled><option value="shared">Main session</option></select>
+      <div class="session-actions">
+        <button class="secondary" id="session-more" type="button" aria-label="Session options" title="Session options" aria-controls="session-options" aria-expanded="false" disabled>…</button>
+        <div id="session-options" hidden>
+          <button id="rename-current" type="button">Rename session</button>
+          <button id="coordinate-plan" type="button" aria-haspopup="dialog">Coordinate plan</button>
+          <button id="manage-sessions" type="button" aria-haspopup="dialog">Manage sessions</button>
+        </div>
+      </div>
+      <button class="secondary" id="new-session" type="button" disabled>New session</button>
+    </div>
+    <button class="secondary" id="view" type="button">Live replies</button>
+  </div>
+  <dialog id="session-dialog" aria-labelledby="session-title">
+    <form id="session-form">
+      <h2 id="session-title">New session</h2>
+      <label for="session-name">Name <span>(optional)</span></label>
+      <input id="session-name" maxlength="60" autocomplete="off" autofocus>
+      <p id="session-error" role="status"></p>
+      <div class="dialog-actions"><button id="cancel-session" class="secondary" type="button">Cancel</button><button id="create-session" type="submit">Create</button></div>
+    </form>
+  </dialog>
+  <dialog id="team-dialog" aria-labelledby="team-title">
+    <div class="history-heading"><h2 id="team-title">Coordinate plan</h2><button class="secondary" id="team-close" type="button">Close</button></div>
+    <p>Claude divides this round between the three agents. Their reports come together in Synthesis.</p>
+    <form id="team-form">
+      <label for="team-path">Plan file in the workspace</label>
+      <input id="team-path" maxlength="512" placeholder="docs/plan.md" autocomplete="off" required>
+      <label for="team-goal">What should this round accomplish?</label>
+      <textarea id="team-goal" rows="3" maxlength="2000" required></textarea>
+      <div class="dialog-actions"><button id="team-submit" type="submit">Assign work</button></div>
+    </form>
+    <p id="team-notice" role="status"></p>
+    <p id="team-progress"></p>
+  </dialog>
+  <dialog id="session-manager" aria-labelledby="manager-title">
+    <div class="history-heading"><h2 id="manager-title">Sessions</h2><button class="secondary" id="manager-close" type="button">Close</button></div>
+    <div id="manager-list"></div>
+    <form id="manager-form" hidden>
+      <p id="manager-description"></p>
+      <label id="rename-field">Session name<input id="rename-name" maxlength="60" autocomplete="off"></label>
+      <div class="dialog-actions"><button id="manager-back" class="secondary" type="button">Back</button><button id="manager-submit" class="secondary" type="submit"></button></div>
+    </form>
+    <p id="manager-notice" role="status"></p>
+  </dialog>
+  <section id="compare" class="compare" hidden>
+    <div class="agent-grid">
+      <article class="agent" id="agent-claude">
+        <div class="agent-header"><img class="provider-logo" src="/logos/claude.png" width="32" height="32" alt=""><div class="agent-name"><h2>Claude</h2><span class="agent-state"></span></div></div>
+        <div class="answer empty" role="region" aria-label="Latest reply from Claude" tabindex="0">Waiting for Claude’s first answer.</div>
+        <details class="activity"><summary><span class="closed-label">Show activity</span><span class="open-label">Hide activity</span></summary>
+          <h3>Recent terminal output</h3><div class="transcript" tabindex="0" aria-label="Claude activity"><div class="snapshot"></div></div>
+        </details>
+      </article>
+      <article class="agent" id="agent-codex">
+        <div class="agent-header"><img class="provider-logo" src="/logos/codex.svg" width="32" height="32" alt=""><div class="agent-name"><h2>Codex</h2><span class="agent-state"></span></div></div>
+        <div class="answer empty" role="region" aria-label="Latest reply from Codex" tabindex="0">Waiting for Codex’s first answer.</div>
+        <details class="activity"><summary><span class="closed-label">Show activity</span><span class="open-label">Hide activity</span></summary>
+          <h3>Recent terminal output</h3><div class="transcript" tabindex="0" aria-label="Codex activity"><div class="snapshot"></div></div>
+        </details>
+      </article>
+      <article class="agent" id="agent-agy">
+        <div class="agent-header"><img class="provider-logo" src="/logos/antigravity.png" width="32" height="32" alt=""><div class="agent-name"><h2>Antigravity</h2><span class="agent-state"></span></div></div>
+        <div class="answer empty" role="region" aria-label="Latest reply from Antigravity" tabindex="0">Waiting for Antigravity’s first answer.</div>
+        <details class="activity"><summary><span class="closed-label">Show activity</span><span class="open-label">Hide activity</span></summary>
+          <h3>Recent terminal output</h3><div class="transcript" tabindex="0" aria-label="Antigravity activity"><div class="snapshot"></div></div>
+        </details>
+      </article>
+    </div>
+    <section id="synthesis" class="synthesis" aria-labelledby="synthesis-heading" hidden>
+      <div class="synthesis-head">
+        <h2 id="synthesis-heading"><img src="/logos/cais.png" width="24" height="24" alt="">Synthesis</h2><span id="synthesis-status" role="status"></span>
+        <div class="synthesis-actions">
+          <button id="synthesis-raw" type="button">Terminal text</button>
+          <button id="synthesis-expand" type="button" aria-haspopup="dialog">Expand</button>
+        </div>
+      </div>
+      <div class="synthesis-scroll" tabindex="0" aria-label="Synthesis response">
+        <p id="synthesis-question" class="synthesis-question"></p><div id="synthesis-reply" class="synthesis-prose"></div>
+      </div>
+    </section>
+    <form id="compose" class="compose">
+      <textarea id="prompt" rows="2" maxlength="8000" aria-label="Shared prompt" placeholder="Ask the selected agents…"></textarea>
+      <div class="compose-bar">
+        <fieldset><legend class="sr-only">Send to</legend>
+          <label><input type="checkbox" name="agent" value="claude" checked><span>Claude</span></label>
+          <label><input type="checkbox" name="agent" value="codex" checked><span>Codex</span></label>
+          <label><input type="checkbox" name="agent" value="agy" checked><span>Antigravity</span></label>
+        </fieldset>
+        <div class="compose-actions"><label class="vary"><input id="vary" type="checkbox"> Different angles</label><button id="send" disabled>Send <span aria-hidden="true">↑</span></button></div>
+      </div>
+      <p id="send-notice" role="status"></p>
+    </form>
+  </section>
+  <div id="terminal" aria-label="Interactive Trio terminal"></div>
+  <dialog id="synthesis-reader" aria-label="Expanded synthesis">
+    <div class="synthesis-head"><h2><img src="/logos/cais.png" width="32" height="32" alt="">Synthesis</h2><button id="synthesis-close" type="button" autofocus>Close</button></div>
+    <div class="synthesis-scroll" tabindex="0" aria-label="Full synthesis response">
+      <p class="synthesis-question"></p><div class="synthesis-prose"></div>
+    </div>
+  </dialog>
+</main>
+</body></html>

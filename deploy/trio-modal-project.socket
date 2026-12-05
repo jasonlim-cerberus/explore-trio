@@ -1,0 +1,14 @@
+[Unit]
+Description=Trio create-only Modal project app socket
+
+[Socket]
+ListenStream=/run/trio-modal-project.sock
+SocketUser=root
+SocketGroup=trio-access
+SocketMode=0660
+Accept=yes
+MaxConnections=4
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,26 @@
+#!/bin/bash
+set -eu
+umask 077
+
+ensure_workspace() (
+    flock -x 9
+    tmux -L trio -f /dev/null start-server \; set-option -s exit-empty off
+    if [[ -e "$HOME/.trio/deleted-sessions/shared" ]]; then
+        return
+    fi
+    if tmux -L trio has-session -t '=shared' 2>/dev/null; then
+        return
+    fi
+    # Promote just the session this call created. Other Trio sessions may be live.
+    session=$(trio --detach -d "$HOME/workspace" | awk '/^Reattach with:/ {print $NF}')
+    [[ "$session" =~ ^trio-[0-9a-f]{10}$ ]]
+    tmux -L trio rename-session -t "=${session}" shared
+) 9>"$HOME/.trio-workspace.lock"
+
+ensure_workspace
+if [[ ${1:-} == --supervise ]]; then
+    while sleep 15; do
+        ensure_workspace
+        /usr/bin/python3 /opt/trio/app/trio_web.py --collect-once
+    done
+fi

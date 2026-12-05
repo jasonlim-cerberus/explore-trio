@@ -1,0 +1,16 @@
+[Unit]
+Description=Trio private archive receiver
+
+[Service]
+User=trio-archive
+Group=trio-archive
+UMask=0077
+StateDirectory=trio-archive
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I /opt/trio/app/trio_private_archive.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+Restart=on-failure

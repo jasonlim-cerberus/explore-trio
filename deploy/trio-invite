@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/sudo -n -u trio-identity /usr/bin/python3 -I /opt/trio/app/trio_identity.py "$@"

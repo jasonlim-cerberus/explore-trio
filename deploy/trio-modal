@@ -1,0 +1,8 @@
+#!/bin/sh
+if [ "${1-}" = app ]; then
+    exec /usr/bin/python3 -I /opt/trio/app/trio_modal_project.py "$@"
+fi
+if [ "${1-}" = review ]; then
+    exec /usr/bin/python3 -I /opt/trio/app/trio_readiness.py "$@"
+fi
+exec /usr/bin/python3 -I /opt/trio/app/trio_modal_jobs.py --draft "$@"

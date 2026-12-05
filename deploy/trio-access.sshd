@@ -1,0 +1,12 @@
+Match User trio-access
+    AuthenticationMethods password
+    PasswordAuthentication yes
+    AllowTcpForwarding local
+    PermitOpen 127.0.0.1:9090
+    PermitListen none
+    AllowStreamLocalForwarding no
+    AllowAgentForwarding no
+    X11Forwarding no
+    PermitTunnel no
+    PermitUserRC no
+    ForceCommand /opt/trio/bin/trio-connect

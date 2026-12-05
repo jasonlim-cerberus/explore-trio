@@ -1,0 +1,14 @@
+[Unit]
+Description=Publish Trio owner pilot statuses for the shared workspace
+
+[Service]
+Type=oneshot
+User=trio-archive
+Group=trio-archive
+ExecStart=/usr/bin/python3 -I /opt/trio/app/trio_readiness.py --publish
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/trio-pilot-results
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX

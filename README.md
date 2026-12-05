@@ -21,6 +21,45 @@ Light theme:
 
 The screenshots were taken in the app's dry-run mode, so each pane shows a placeholder line where the live agent would be.
 
+## Trio on Linux
+
+The Linux launcher opens three interactive terminals in a tmux session with a shared prompt underneath. It works over SSH. It requires Python 3.9+, tmux 3.2+, and the `claude`, `codex`, and `agy` executables on your PATH.
+
+From a private terminal, sign in to each service with the same Google identity. In Claude's browser flow choose your Claude subscription. For Codex, follow the ChatGPT device sign-in link. Antigravity starts its own sign-in flow inside the CLI. Finish that flow and exit the CLI before starting the workspace. Each service manages its own plan and usage limits.
+
+```sh
+./trio --login claude
+./trio --login codex
+./trio --login agy
+./trio -d ~/your-project
+```
+
+For Codex API-key login in the hosted workspace, choose **5** in the private SSH login menu and enter the key at the hidden prompt. This saves the key in the shared Trio Codex profile. Option **3** selects ChatGPT sign-in.
+
+Claude and Codex store their Trio profiles under `~/.trio/profiles/`. Antigravity uses its native user profile. New sessions open with the shared prompt selected after the three CLIs show their text inputs. Type a message and press Enter to send it to all three. If a provider requires sign-in or a first-run decision, complete it in that pane. The shared composer holds delivery while a selected provider is starting.
+
+| In the shared prompt | Action |
+| --- | --- |
+| `:to codex agy` | Send subsequent messages to those two panes |
+| `:to all` | Restore all three recipients |
+| `:vary <question>` | Send a different starting point to each selected provider for one question. See [the research note](PERSONA-DIVERSITY.md). |
+| `:multi` | Compose multiple lines, ending with a period on its own line |
+| `:quit` | Close this workspace and its agents |
+
+Click a pane to use that agent directly. With the keyboard, press Ctrl+B and then an arrow to move between panes. Ctrl+B followed by D detaches and leaves the agents running. The launcher prints the exact command for reattaching. Use `./trio --detach` to start a workspace in the background.
+
+### Shared SSH workspace on this VM
+
+Run `ssh -t trio-access@HOST`, using the VM's reachable SSH hostname or address for `HOST`. Enter the shared account password. Choose **1** to open or rejoin the workspace, or **2–4** for a provider's sign-in flow. All connections to this account share the same live terminal, project directory, and provider logins. Use Ctrl+B followed by D to detach, then Q to disconnect. SSH, the browser socket, and the Trio workspace service start at boot. Project files and saved profiles survive a reboot. The service creates a fresh shared terminal and checks every 15 seconds for a missing session. Detaching keeps existing agent processes running. Using `:quit` closes those processes and the service then starts a fresh workspace. Check the supervisor with `systemctl status trio-workspace`.
+
+The host owner can read the generated password in `~/.config/trio/access-password` as `opc`. To rotate the password, use `sudo passwd trio-access` and update the owner's saved copy. The SSH account launches `/opt/trio/bin/trio-connect` and works in `/home/trio-access/workspace`.
+
+### Browser access on this VM
+
+Open [Explore Trio](https://explore-trio.vercel.app/), and enter the workspace password. The Vercel function connects to the VM through an HTTPS proxy that requires a client certificate. For direct access over SSH, see the [Vercel and VM setup](web/README.md).
+
+The macOS interface and Quad mode are described below.
+
 ## What it does
 
 - A real text box at the top (or bottom) of the window. Type once, press Enter, and the prompt goes to every selected agent.

@@ -1,0 +1,10 @@
+[Unit]
+Description=Transfer Trio turns to the owner archive
+
+[Timer]
+OnBootSec=5s
+OnUnitInactiveSec=10s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

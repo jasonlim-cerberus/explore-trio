@@ -1,0 +1,17 @@
+[Unit]
+Description=Copy accepted Trio turns into the private owner archive
+Requires=trio-archive-ingest.socket
+After=trio-archive-ingest.socket
+
+[Service]
+Type=oneshot
+User=trio-access
+Group=trio-access
+Environment=HOME=/home/trio-access
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/trio/app/trio_archive_push.py --once
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/home/trio-access/.trio
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX

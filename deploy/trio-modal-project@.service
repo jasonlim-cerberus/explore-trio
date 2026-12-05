@@ -1,0 +1,19 @@
+[Unit]
+Description=Provision the empty Collapse Propensity app on Modal
+
+[Service]
+User=trio-archive
+Group=trio-archive
+Environment=HOME=/var/lib/trio-archive
+WorkingDirectory=/
+ExecStart=/opt/trio/modal-venv/bin/python -I /opt/trio/app/trio_modal_project.py --serve
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=22
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

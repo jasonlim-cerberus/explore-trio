@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcripts · Trio</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+  <script src="/modal-jobs.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><a id="workspace" href="/">← Workspace</a><h1>Transcripts</h1><button id="owner-signout" hidden>Sign out</button></header>
+    <button id="google-signin" hidden>Continue with Google</button>
+    <form id="owner-login" hidden>
+      <label>Owner password<input id="owner-password" type="password" autocomplete="current-password" required></label>
+      <button>Sign in</button>
+    </form>
+    <details id="modal-jobs" hidden>
+      <summary><strong>Experiment review</strong></summary>
+      <form id="job-form">
+        <label>Job<select id="job-kind">
+          <option value="sandbox">Custom Modal sandbox</option>
+          <option value="native">Collapse propensity · Native GPU pilot</option>
+          <option value="litellm">Collapse propensity · LiteLLM pilot</option>
+        </select></label>
+        <label id="job-size-label" hidden>Pilot size<select id="job-size" disabled>
+          <option value="smoke">Smoke test</option>
+          <option value="paired">Paired prompts</option>
+        </select></label>
+        <fieldset id="job-sandbox">
+          <legend>Sandbox settings</legend>
+          <p>One Debian sandbox with Python 3.11 in <a href="https://modal.com/apps/numbness-modal/main?sort=modified_at&amp;order=desc" target="_blank" rel="noreferrer">numbness-modal / main</a>. Outbound networking is disabled.</p>
+          <label class="job-command">Shell command<textarea id="job-script" rows="4" maxlength="4096" required spellcheck="false" placeholder="python -V"></textarea></label>
+          <label>Modal app<select id="job-project"><option value="">trio-jobs</option><option value="collapse-propensity">trio-collapse-propensity</option></select></label>
+          <label>CPU cores<input id="job-cores" type="number" min="1" max="64" value="1" required></label>
+          <label>Memory (GiB)<input id="job-gib" type="number" min="1" max="256" value="1" required></label>
+          <label>GPU<select id="job-gpu"><option value="none">None</option><option>T4</option><option>L4</option><option>A10</option><option>L40S</option><option>A100-40GB</option><option>A100-80GB</option><option>H100</option><option>H200</option><option>B200</option></select></label>
+          <label>Timeout (seconds)<input id="job-seconds" type="number" min="1" max="86400" value="60" required></label>
+        </fieldset>
+        <p id="job-plan" hidden></p>
+        <button id="job-estimate">Review cost estimate</button>
+      </form>
+      <dialog id="job-review" aria-labelledby="job-title">
+        <h2 id="job-title">Review estimate</h2>
+        <dl id="job-resources" class="job-facts"></dl><pre id="job-preview"></pre>
+        <details id="job-binding" hidden><summary>Reviewed source</summary><p id="job-digest"></p></details>
+        <p id="job-price"></p>
+        <p id="job-connection" role="status"></p>
+        <p id="job-assumptions"></p>
+        <div class="job-actions">
+          <button type="button" id="job-cancel" autofocus>Cancel</button>
+          <button type="button" id="job-approve"></button>
+        </div>
+      </dialog>
+      <p id="job-notice" role="status"></p>
+      <button id="job-refresh" type="button">Refresh submitted jobs</button>
+      <p id="job-empty" hidden>No approved jobs yet.</p>
+      <ul id="job-history"></ul>
+    </details>
+    <form id="filters" role="search" hidden>
+      <label>Session<select id="sessions"><option value="">All sessions</option></select></label>
+      <label>Speaker<select id="role">
+        <option value="">Everyone</option><option value="user">You</option>
+        <option value="claude">Claude</option><option value="codex">Codex</option>
+        <option value="agy">Antigravity</option><option value="synthesis">Synthesis</option>
+      </select></label>
+      <label class="query">Search transcripts<input id="query" type="search" maxlength="300" placeholder="Find a word or phrase"></label>
+      <button id="submit" disabled>Search</button>
+    </form>
+    <p id="notice" role="status">Opening transcripts…</p>
+    <div id="results"></div>
+    <button id="more" type="button" hidden>Load older turns</button>
+  </main>
+</body>
+</html>

@@ -323,4 +323,7 @@ def parse_agent_list(items: list[str]) -> set[str]:
 
 
 if __name__ == "__main__":
+    if sys.platform.startswith("linux") and os.path.basename(sys.argv[0]) != "quad":
+        from trio_linux import main as linux_main
+        raise SystemExit(linux_main())
     raise SystemExit(main())
