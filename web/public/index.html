@@ -68,24 +68,33 @@
     <p id="manager-notice" role="status"></p>
   </dialog>
   <section id="compare" class="compare" hidden>
+    <nav class="reply-links" aria-label="Jump to latest reply">
+      <span>Latest replies</span>
+      <a id="jump-claude" href="#reply-claude" hidden>Claude</a>
+      <a id="jump-codex" href="#reply-codex" hidden>Codex</a>
+      <a id="jump-agy" href="#reply-agy" hidden>Antigravity</a>
+    </nav>
     <div class="agent-grid">
       <article class="agent" id="agent-claude">
         <div class="agent-header"><img class="provider-logo" src="/logos/claude.png" width="32" height="32" alt=""><div class="agent-name"><h2>Claude</h2><span class="agent-state"></span></div></div>
-        <div class="answer empty" role="region" aria-label="Latest reply from Claude" tabindex="0">Waiting for Claude’s first answer.</div>
+        <h3 class="reply-heading">Latest reply</h3>
+        <div class="answer empty" id="reply-claude" role="region" aria-label="Latest reply from Claude" tabindex="0">Waiting for Claude’s first answer.</div>
         <details class="activity"><summary><span class="closed-label">Show activity</span><span class="open-label">Hide activity</span></summary>
           <h3>Recent terminal output</h3><div class="transcript" tabindex="0" aria-label="Claude activity"><div class="snapshot"></div></div>
         </details>
       </article>
       <article class="agent" id="agent-codex">
         <div class="agent-header"><img class="provider-logo" src="/logos/codex.svg" width="32" height="32" alt=""><div class="agent-name"><h2>Codex</h2><span class="agent-state"></span></div></div>
-        <div class="answer empty" role="region" aria-label="Latest reply from Codex" tabindex="0">Waiting for Codex’s first answer.</div>
+        <h3 class="reply-heading">Latest reply</h3>
+        <div class="answer empty" id="reply-codex" role="region" aria-label="Latest reply from Codex" tabindex="0">Waiting for Codex’s first answer.</div>
         <details class="activity"><summary><span class="closed-label">Show activity</span><span class="open-label">Hide activity</span></summary>
           <h3>Recent terminal output</h3><div class="transcript" tabindex="0" aria-label="Codex activity"><div class="snapshot"></div></div>
         </details>
       </article>
       <article class="agent" id="agent-agy">
         <div class="agent-header"><img class="provider-logo" src="/logos/antigravity.png" width="32" height="32" alt=""><div class="agent-name"><h2>Antigravity</h2><span class="agent-state"></span></div></div>
-        <div class="answer empty" role="region" aria-label="Latest reply from Antigravity" tabindex="0">Waiting for Antigravity’s first answer.</div>
+        <h3 class="reply-heading">Latest reply</h3>
+        <div class="answer empty" id="reply-agy" role="region" aria-label="Latest reply from Antigravity" tabindex="0">Waiting for Antigravity’s first answer.</div>
         <details class="activity"><summary><span class="closed-label">Show activity</span><span class="open-label">Hide activity</span></summary>
           <h3>Recent terminal output</h3><div class="transcript" tabindex="0" aria-label="Antigravity activity"><div class="snapshot"></div></div>
         </details>

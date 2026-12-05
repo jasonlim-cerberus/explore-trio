@@ -186,25 +186,34 @@ def agent_panes(room="shared"):
 
 MENU_KEYS = {
     "ArrowUp": "Up", "ArrowDown": "Down", "ArrowLeft": "Left", "ArrowRight": "Right",
-    "Tab": "Tab", "Enter": "Enter", "Escape": "Escape",
+    "Tab": "Tab", "Space": "Space", "Enter": "Enter", "Escape": "Escape",
 }
 
 
-def choice_footer(text):
-    footer = " ".join(" ".join(text.rstrip().splitlines()[-6:]).casefold().split())
-    return (("enter to select" in footer and "navigate" in footer) or
-            ("navigate" in footer and ("→ next" in footer or "enter select" in footer)
-             and "esc" in footer))
+def choice_mode(text):
+    tail = text.rstrip().rsplit("\n", 80)[-80:]
+    footer = " ".join(" ".join(tail[-6:]).casefold().split())
+    last_options = [line.strip() for line in tail[-2:]]
+    if last_options in (["❯ 1. Submit answers", "2. Cancel"], ["1. Submit answers", "❯ 2. Cancel"]):
+        return "review"
+    if "navigate" in footer and "esc" in footer and ("space toggle" in footer or (
+            "↑/↓ navigate" in footer and any(re.match(r"^\s*>?\s*\d+\. \[[ xX✓]\]", line) for line in tail))):
+        return "toggle-submit" if "enter su" in footer else "toggle"
+    if (("enter to select" in footer and "navigate" in footer)
+            or ("navigate" in footer and ("→ next" in footer or "enter select" in footer) and "esc" in footer)):
+        return "select"
+    return None
 
 
 def current_choice(pane):
     visible = tmux("capture-pane", "-p", "-J", "-t", pane)
-    if not choice_footer(visible):
+    mode = choice_mode(visible)
+    if not mode:
         return None
     selected = next((line.strip() for line in reversed(visible.splitlines())
                      if re.match(r"^\s*[❯›>]\s+\d+[.)]\s", line)), "")
     version = hashlib.blake2s((pane + "\n" + visible).encode(), digest_size=12).hexdigest()
-    return {"version": version, "selected": selected}
+    return {"version": version, "selected": selected, "mode": mode}
 
 
 def menu_key(request, room):
@@ -216,6 +225,8 @@ def menu_key(request, room):
         choice = None if dead else current_choice(pane)
         if not choice or choice["version"] != request.get("version"):
             raise ValueError("This menu changed. Check the current selection and try again.")
+        if key == "Space" and not choice["mode"].startswith("toggle"):
+            raise ValueError("This menu does not offer a toggle.")
         tmux("send-keys", "-t", pane, MENU_KEYS[key])
 
 
@@ -249,7 +260,7 @@ def snapshot(last_answers=None, room="shared"):
                 answer = prior_answer
             last_answers[name] = (pane, pid, answer)
         result[name] = {"text": output[-32000:], "answer": answer, "exited": dead}
-        if not dead and choice_footer(output):
+        if not dead and choice_mode(output):
             result[name]["choice"] = current_choice(pane)
     return result
 

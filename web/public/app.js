@@ -22,7 +22,7 @@ let decoder;
 let buffer = '';
 const agentNames = { claude: 'Claude', codex: 'Codex', agy: 'Antigravity' };
 const menuChoices = new Map(), menuPending = new Set();
-const menuKeys = {ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', Tab:'Tab', Enter:'Select', Escape:'Cancel'};
+const menuKeys = {ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', Tab:'Tab', Space:'Toggle', Enter:'Select', Escape:'Cancel'};
 let paneSizing = false, lastPaneSize = '', resizeTimer;
 const targets = () => [...document.querySelectorAll('input[name="agent"]:checked')].map(input => input.value);
 function updateSend() {
@@ -43,8 +43,16 @@ function updateSend() {
   for (const name of Object.keys(agentNames)) {
     const controls = $('agent-' + name).querySelector('.menu-controls');
     if (!controls) continue;
-    controls.hidden = !menuChoices.has(name);
-    for (const button of controls.children) button.disabled = busy || !connected || !sessionReady || menuPending.has(name);
+    const choice = menuChoices.get(name);
+    controls.hidden = !choice;
+    for (const button of controls.children) {
+      button.disabled = busy || !connected || !sessionReady || menuPending.has(name);
+      if (button.dataset.key === 'Space') button.hidden = !choice?.mode?.startsWith('toggle');
+      if (button.dataset.key === 'Enter') {
+        const submit = choice?.mode === 'toggle-submit' || (choice?.mode === 'review' && choice.selected.includes('Submit answers'));
+        button.textContent = submit ? 'Submit' : choice?.mode === 'toggle' ? 'Enter' : 'Select';
+      }
+    }
   }
 }
 function showSessions(items) {
@@ -338,6 +346,7 @@ function paintPanes(panes) {
       if (atEnd) scroller.scrollTop = scroller.scrollHeight;
     }
     const reply = pane?.answer || '';
+    $('jump-' + name).hidden = !reply;
     const empty = !pane ? 'Waiting for the workspace.' : pane.exited ? 'This agent has exited.' : 'Waiting for ' + label + '’s first answer.';
     const display = reply || empty;
     if (paintedAnswers.get(name) !== display) {
@@ -716,19 +725,24 @@ function setUpPaneControls() {
     for (const [key, caption] of Object.entries(menuKeys)) {
       const button = document.createElement('button');
       button.type = 'button';
+      button.dataset.key = key;
       button.textContent = caption;
-      button.setAttribute('aria-label', label + ' ' + key);
+      button.title = label + ' · ' + key;
+      if (key.startsWith('Arrow')) button.setAttribute('aria-label', label + ' ' + key);
       button.onclick = () => { scroller.focus({preventScroll:true}); sendMenuKey(name,key); };
       controls.append(button);
     }
     card.querySelector('.agent-header').after(controls);
     scroller.addEventListener('keydown', event => {
       // Tab continues to move browser focus. Its on-screen control sends a terminal Tab.
-      if (!menuChoices.has(name) || event.key === 'Tab' || !Object.hasOwn(menuKeys,event.key) ||
+      const key = event.key === ' ' ? 'Space' : event.key;
+      const choice = menuChoices.get(name);
+      if (!choice || key === 'Tab' || !Object.hasOwn(menuKeys,key) ||
+          (key === 'Space' && !choice.mode?.startsWith('toggle')) ||
           event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat) sendMenuKey(name,event.key);
+      if (!event.repeat) sendMenuKey(name,key);
     });
     const focus = document.createElement('button');
     focus.type = 'button';

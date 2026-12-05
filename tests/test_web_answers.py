@@ -11,6 +11,22 @@ from unittest.mock import patch
 
 
 class Answers(unittest.TestCase):
+    def test_review_and_checkbox_menus_without_the_initial_navigation_footer(self):
+        with patch('trio_web.tmux') as mux, patch('trio_web.send_lock', return_value=nullcontext()), patch('trio_web.agent_panes') as panes:
+            panes.return_value = {'agy': (0, '%4', False, 44, 'agy'), 'claude': (0, '%3', False, 33, 'claude')}
+            mux.return_value = '> 1. [ ] Topic A\n  2. [x] Topic B\n↑/↓ Navigate · ← Back · space Toggle · enter Su\nesc to cancel'
+            choice = current_choice('%4')
+            self.assertEqual(choice['mode'], 'toggle-submit')
+            menu_key({'provider':'agy','key':'Space','version':choice['version']}, 'shared')
+            mux.assert_called_with('send-keys','-t','%4','Space')
+            mux.return_value = '❯ 1. Submit answers\n  2. Cancel\n\n'
+            review = current_choice('%3')
+            self.assertEqual(review['mode'], 'review')
+            with self.assertRaisesRegex(ValueError, 'toggle'):
+                menu_key({'provider':'claude','key':'Space','version':review['version']}, 'shared')
+            mux.return_value += '❯ Waiting for a new prompt'
+            self.assertIsNone(current_choice('%3'))
+
     def test_live_menu_navigation_targets_current_screen_and_rejects_stale_clicks(self):
         visible = "Question\n❯ 1. First\n  2. Second\nEnter to select · Tab/Arrow\nkeys to navigate · Esc to\ncancel"
         agy = "> 1. Schedule\n  2. Script\n↑/↓ Navigate · → Next · enter Select · esc Skip\nesc to cancel"

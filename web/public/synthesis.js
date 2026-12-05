@@ -89,11 +89,13 @@ const trioSynthesis = (() => {
     if (turn) {
       const targets = turn.targets || [];
       const received = turn.received || [];
+      const names = {claude:'Claude', codex:'Codex', agy:'Antigravity'};
+      const pending = targets.filter(name => !received.includes(name)).map(name => names[name] || name);
       const agents = targets.length === 1 ? 'agent' : 'agents';
       label = turn.state === 'complete' ? targets.length + ' ' + agents
         : turn.state === 'running' ? 'Writing synthesis…'
         : turn.state === 'error' ? (turn.error || 'Synthesis unavailable')
-        : received.length + ' of ' + targets.length + ' replies received';
+        : received.length + ' of ' + targets.length + ' replies received' + (pending.length ? ' · Waiting for ' + pending.join(', ') : '');
     }
     status.textContent = label;
     panel.dataset.state = turn?.state || 'idle';
