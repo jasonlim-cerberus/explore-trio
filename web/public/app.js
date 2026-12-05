@@ -21,6 +21,9 @@ const drafts = new Map();
 let decoder;
 let buffer = '';
 const agentNames = { claude: 'Claude', codex: 'Codex', agy: 'Antigravity' };
+const menuChoices = new Map(), menuPending = new Set();
+const menuKeys = {ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', Tab:'Tab', Enter:'Select', Escape:'Cancel'};
+let paneSizing = false, lastPaneSize = '', resizeTimer;
 const targets = () => [...document.querySelectorAll('input[name="agent"]:checked')].map(input => input.value);
 function updateSend() {
   const busy = sending || creating || editing;
@@ -37,6 +40,12 @@ function updateSend() {
   $('create-session').disabled = creating || !connected || !sessionReady;
   $('cancel-session').disabled = creating;
   $('view').disabled = busy || (view === 'compare' && !catalog.some(s => s.id === room && s.live !== false));
+  for (const name of Object.keys(agentNames)) {
+    const controls = $('agent-' + name).querySelector('.menu-controls');
+    if (!controls) continue;
+    controls.hidden = !menuChoices.has(name);
+    for (const button of controls.children) button.disabled = busy || !connected || !sessionReady || menuPending.has(name);
+  }
 }
 function showSessions(items) {
   const choices = items.some(s => s.id === room) ? items : [...items, {id:room, label:items.length ? 'Session unavailable' : 'No open sessions'}];
@@ -280,6 +289,31 @@ function renderAnswer(container, blocks) {
   container.replaceChildren(body);
 }
 const paintedAnswers = new Map();
+function sizeBrowserPanes() {
+  if (!paneSizing || !sessionReady || !connected || view !== 'compare' || socket?.readyState !== WebSocket.OPEN) return;
+  const scroller = [...document.querySelectorAll('.transcript')].find(el => el.clientWidth && el.clientHeight);
+  if (!scroller) return;
+  const font = getComputedStyle(scroller.querySelector('.snapshot'));
+  const style = getComputedStyle(scroller);
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = font.fontSize + ' ' + font.fontFamily;
+  const width = scroller.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const height = scroller.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  const cols = Math.max(137, Math.min(480, 3 * Math.floor(width / ctx.measureText('M').width) + 2));
+  const rows = Math.max(40, Math.min(180, Math.ceil(2 * height / parseFloat(font.lineHeight)) + 4));
+  const size = room + ':' + cols + 'x' + rows;
+  if (size === lastPaneSize) return;
+  lastPaneSize = size;
+  sendSessionRequest({type:'pane-size', cols, rows});
+}
+function sendMenuKey(name, key) {
+  const choice = menuChoices.get(name);
+  if (!choice || menuPending.has(name) || !sessionReady || !connected || sending || view !== 'compare' ||
+      socket?.readyState !== WebSocket.OPEN) return;
+  menuPending.add(name);
+  sendSessionRequest({type:'menu-key', provider:name, key, version:choice.version});
+  updateSend();
+}
 function paintPanes(panes) {
   available = new Set();
   for (const [name, label] of Object.entries(agentNames)) {
@@ -287,10 +321,20 @@ function paintPanes(panes) {
     const scroller = card.querySelector('.transcript');
     const snapshot = card.querySelector('.snapshot');
     const pane = panes[name];
+    const choice = pane?.choice;
+    if (choice) menuChoices.set(name, choice); else menuChoices.delete(name);
     const atEnd = scroller.clientHeight > 0 && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 24;
     const text = pane?.text || (!running ? 'Sign in to see terminal output.' : 'No terminal output available.');
-    if (snapshot.textContent !== text) {
+    const selected = choice?.selected || '';
+    if (snapshot.textContent !== text || (snapshot.dataset.selected || '') !== selected) {
       snapshot.textContent = text;
+      snapshot.dataset.selected = selected;
+      const index = selected ? text.lastIndexOf(selected) : -1;
+      if (index >= 0) {
+        const mark = document.createElement('mark');
+        mark.textContent = selected;
+        snapshot.replaceChildren(text.slice(0, index), mark, text.slice(index + selected.length));
+      }
       if (atEnd) scroller.scrollTop = scroller.scrollHeight;
     }
     const reply = pane?.answer || '';
@@ -304,7 +348,7 @@ function paintPanes(panes) {
       answer.scrollTop = 0;
       paintedAnswers.set(name, display);
     }
-    card.querySelector('.agent-state').textContent = pane ? (pane.exited ? 'Exited' : 'Live') : 'Unavailable';
+    card.querySelector('.agent-state').textContent = choice ? 'Awaiting choice' : pane ? (pane.exited ? 'Exited' : 'Live') : 'Unavailable';
     if (pane && !pane.exited) available.add(name);
   }
   updateSend();
@@ -360,7 +404,14 @@ function receive(data) {
           ? 'This session has ended. Choose another session.' : 'Create a session to start a conversation.';
       }
       paintPanes(message.panes);
+      paneSizing = !!message.paneSizing && !!selected?.live;
+      sizeBrowserPanes();
       trioSynthesis.inReplies(message.synthesis);
+    }
+    if (message.session === room && ['menu-key-sent','pane-error'].includes(message.type)) {
+      menuPending.delete(message.provider);
+      if (message.type === 'pane-error') $('send-notice').textContent = message.message;
+      updateSend();
     }
     if (message.session === room && ['team_started','team_error'].includes(message.type)) {
       waitingForTeam = false;
@@ -439,6 +490,10 @@ $('prompt').onkeydown = event => {
 };
 
 function disconnect() {
+  paneSizing = false;
+  lastPaneSize = '';
+  clearTimeout(resizeTimer);
+  menuPending.clear();
   trioSynthesis.reset();
   if (waitingForTeam) $('team-notice').textContent = 'Reconnecting. Check the round status before retrying.';
   waitingForTeam = false;
@@ -628,6 +683,10 @@ function connect() {
 }
 function setUpPaneControls() {
   const desk = $('compare');
+  const geometry = new ResizeObserver(() => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(sizeBrowserPanes, 150);
+  });
   const split = $('split-layout');
   split.onclick = () => {
     const stacked = desk.classList.toggle('stacked');
@@ -646,7 +705,31 @@ function setUpPaneControls() {
     const card = $('agent-' + name);
     card.dataset.name = name;
     card.querySelector('.activity').open = true;
-    card.querySelector('.transcript').setAttribute('aria-label', label + ' terminal output');
+    const scroller = card.querySelector('.transcript');
+    geometry.observe(scroller);
+    scroller.setAttribute('aria-label', label + ' terminal output');
+    const controls = document.createElement('div');
+    controls.className = 'menu-controls';
+    controls.hidden = true;
+    controls.setAttribute('role','group');
+    controls.setAttribute('aria-label', label + ' menu controls');
+    for (const [key, caption] of Object.entries(menuKeys)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = caption;
+      button.setAttribute('aria-label', label + ' ' + key);
+      button.onclick = () => { scroller.focus({preventScroll:true}); sendMenuKey(name,key); };
+      controls.append(button);
+    }
+    card.querySelector('.agent-header').after(controls);
+    scroller.addEventListener('keydown', event => {
+      // Tab continues to move browser focus. Its on-screen control sends a terminal Tab.
+      if (!menuChoices.has(name) || event.key === 'Tab' || !Object.hasOwn(menuKeys,event.key) ||
+          event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) sendMenuKey(name,event.key);
+    });
     const focus = document.createElement('button');
     focus.type = 'button';
     focus.className = 'focus-pane';
@@ -654,7 +737,10 @@ function setUpPaneControls() {
     focus.dataset.name = name;
     focus.setAttribute('aria-label', 'Toggle single pane for ' + label);
     focus.setAttribute('aria-pressed', 'false');
-    focus.onclick = () => focusPane(name);
+    focus.onclick = () => {
+      focusPane(name);
+      if (desk.dataset.focus === name) scroller.focus({preventScroll:true});
+    };
     card.querySelector('.agent-header').append(focus);
   }
   document.addEventListener('keydown', event => {

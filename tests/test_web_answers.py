@@ -5,11 +5,36 @@ import tempfile
 import unittest
 
 from trio_answers import antigravity_answer, codex_blocks, read_json_answer, visible_answer
-from trio_web import snapshot
+from trio_web import current_choice, menu_key, send, snapshot
+from contextlib import nullcontext
 from unittest.mock import patch
 
 
 class Answers(unittest.TestCase):
+    def test_live_menu_navigation_targets_current_screen_and_rejects_stale_clicks(self):
+        visible = "Question\n❯ 1. First\n  2. Second\nEnter to select · Tab/Arrow\nkeys to navigate · Esc to\ncancel"
+        agy = "> 1. Schedule\n  2. Script\n↑/↓ Navigate · → Next · enter Select · esc Skip\nesc to cancel"
+        with patch('trio_web.send_lock', return_value=nullcontext()), patch('trio_web.tmux') as mux, patch('trio_web.agent_panes') as panes:
+            panes.return_value = {'claude': (0,'%3',False,33,'claude'), 'agy': (1,'%4',False,44,'agy')}
+            mux.return_value = visible
+            choice = current_choice('%3')
+            self.assertEqual(choice['selected'], '❯ 1. First')
+            key = {'provider':'claude','key':'ArrowDown','version':choice['version']}
+            menu_key(key, 'shared')
+            mux.assert_called_with('send-keys','-t','%3','Down')
+            mux.reset_mock()
+            mux.return_value = agy
+            with self.assertRaisesRegex(ValueError, 'changed'):
+                menu_key({**key,'key':'Enter'}, 'shared')
+            with self.assertRaisesRegex(ValueError, 'control'):
+                menu_key({**key,'key':'C-b'}, 'shared')
+            with self.assertRaisesRegex(ValueError, 'Choose an option'):
+                send({'text':'another prompt','targets':['agy']})
+            self.assertEqual(current_choice('%4')['selected'], '> 1. Schedule')
+            mux.return_value = 'Previously: Enter to select · navigate\n' + 'normal output\n'*10 + '› Ready'
+            self.assertIsNone(current_choice('%4'))
+            self.assertFalse(any(call.args[0]=='send-keys' for call in mux.call_args_list))
+
     def test_claude_and_codex_only_accept_public_final_text(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'turns.jsonl'

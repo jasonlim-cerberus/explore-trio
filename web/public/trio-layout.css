@@ -56,6 +56,10 @@
 .trio-layout .agent h2 { font-size: 13px; letter-spacing: 0; }
 .trio-layout .agent-state { font: 11px/1.4 ui-monospace, monospace; }
 .trio-layout .focus-pane { margin-inline-start: auto; font-size: 11px; padding: 2px 7px; }
+.trio-layout .menu-controls { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px 9px; background: #1b222c; }
+.trio-layout .menu-controls button { border: 1px solid var(--line); border-radius: 4px; background: #263442; color: #e5edf5; min-width: 28px; padding: 3px 6px; font-size: 12px; }
+.trio-layout .snapshot mark { color: #ddf3ff; background: #284652; border-radius: 2px; }
+.trio-layout .transcript:focus-visible { outline-offset: -2px; }
 .trio-layout :is(.activity summary,.activity h3,.answer) { display: none; }
 .trio-layout .transcript {
   height: clamp(17rem, calc(100dvh - 320px), 75dvh); max-height: none; padding: 11px 13px;

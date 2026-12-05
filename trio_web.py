@@ -1,6 +1,7 @@
 """Send structured requests and live pane snapshots over a Cockpit stream."""
 
 import fcntl
+import hashlib
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 import json
@@ -183,6 +184,58 @@ def agent_panes(room="shared"):
     return dict(zip(PROVIDERS, sorted(panes)))
 
 
+MENU_KEYS = {
+    "ArrowUp": "Up", "ArrowDown": "Down", "ArrowLeft": "Left", "ArrowRight": "Right",
+    "Tab": "Tab", "Enter": "Enter", "Escape": "Escape",
+}
+
+
+def choice_footer(text):
+    footer = " ".join(" ".join(text.rstrip().splitlines()[-6:]).casefold().split())
+    return (("enter to select" in footer and "navigate" in footer) or
+            ("navigate" in footer and ("→ next" in footer or "enter select" in footer)
+             and "esc" in footer))
+
+
+def current_choice(pane):
+    visible = tmux("capture-pane", "-p", "-J", "-t", pane)
+    if not choice_footer(visible):
+        return None
+    selected = next((line.strip() for line in reversed(visible.splitlines())
+                     if re.match(r"^\s*[❯›>]\s+\d+[.)]\s", line)), "")
+    version = hashlib.blake2s((pane + "\n" + visible).encode(), digest_size=12).hexdigest()
+    return {"version": version, "selected": selected}
+
+
+def menu_key(request, room):
+    provider, key = request.get("provider"), request.get("key")
+    if provider not in PROVIDERS or not isinstance(key, str) or key not in MENU_KEYS:
+        raise ValueError("Invalid menu control.")
+    with send_lock(room):
+        _, pane, dead, _, _ = agent_panes(room)[provider]
+        choice = None if dead else current_choice(pane)
+        if not choice or choice["version"] != request.get("version"):
+            raise ValueError("This menu changed. Check the current selection and try again.")
+        tmux("send-keys", "-t", pane, MENU_KEYS[key])
+
+
+def size_detached_room(request, room):
+    cols, rows = request.get("cols"), request.get("rows")
+    if type(cols) is not int or type(rows) is not int or not (120 <= cols <= 480 and 40 <= rows <= 180):
+        raise ValueError("Invalid pane dimensions.")
+    target = "=" + room + ":"
+    # resize-window implicitly sets window-size to manual. Restore its exact policy
+    # in the same tmux command queue so later interactive terminals size normally.
+    policy = tmux("show-options", "-wqv", "-t", target, "window-size")
+    if policy not in ("", "latest", "largest", "smallest"):
+        return
+    restore = ("set-option -w -t " + target + " window-size " + policy if policy else
+               "set-option -wu -t " + target + " window-size")
+    tmux("if-shell", "-F", "-t", target,
+         "#{&&:#{==:#{session_attached},0},#{==:#{window_linked},0}}",
+         f"resize-window -t {target} -x {cols} -y {rows} ; {restore}")
+
+
 def snapshot(last_answers=None, room="shared"):
     result = {}
     for name, (_, pane, dead, pid, title) in agent_panes(room).items():
@@ -196,6 +249,8 @@ def snapshot(last_answers=None, room="shared"):
                 answer = prior_answer
             last_answers[name] = (pane, pid, answer)
         result[name] = {"text": output[-32000:], "answer": answer, "exited": dead}
+        if not dead and choice_footer(output):
+            result[name]["choice"] = current_choice(pane)
     return result
 
 
@@ -245,6 +300,9 @@ def send(request, room="shared"):
     sent = {}
     with send_lock(room):
         panes = agent_panes(room)
+        menus = [name for name in dict.fromkeys(targets) if not panes[name][2] and current_choice(panes[name][1])]
+        if menus:
+            raise ValueError("Choose an option in " + ", ".join(menus) + " or remove it from the recipients before sending.")
         pending = wait_for_editors({name: panes[name][1] for name in targets}, 12)
         if pending:
             raise ValueError("Check the input in " + ", ".join(pending) + ", then send your prompt again.")
@@ -321,7 +379,8 @@ def main(room="shared", *, catalog_only=False):
                 emit({"type": "sessions", "session": room, "sessions": choices,
                       "synthesisPane": geometry, "synthesis": synthesis, **extra})
             else:
-                emit({"type": "panes", "session": room, "sessions": choices, "panes": panes, "synthesis": synthesis, **extra})
+                emit({"type": "panes", "session": room, "sessions": choices, "panes": panes,
+                      "paneSizing": True, "synthesis": synthesis, **extra})
             previous = panes, choices, synthesis, geometry, team
         while select.select([sys.stdin], [], [], 0.6)[0]:
             chunk = os.read(sys.stdin.fileno(), 65536)
@@ -339,7 +398,21 @@ def main(room="shared", *, catalog_only=False):
                     action = request.get("type")
                     if catalog_only and action not in ("create", "rename", "delete", "coordinate"):
                         raise ValueError("Unknown session action.")
-                    if action == "coordinate":
+                    if action in ("menu-key", "pane-size"):
+                        try:
+                            if not selected or not selected["live"]:
+                                raise ValueError("This session is unavailable.")
+                            if action == "menu-key":
+                                menu_key(request, room)
+                            else:
+                                size_detached_room(request, room)
+                        except (ValueError, subprocess.CalledProcessError) as error:
+                            emit({"type": "pane-error", "session": room, "provider": request.get("provider"),
+                                  "message": str(error) if type(error) is ValueError else "The pane is unavailable."})
+                        else:
+                            if action == "menu-key":
+                                emit({"type": "menu-key-sent", "session": room, "provider": request["provider"]})
+                    elif action == "coordinate":
                         try:
                             if not selected or not selected["live"]:
                                 raise ValueError("This session is unavailable.")
