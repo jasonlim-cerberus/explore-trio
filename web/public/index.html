@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f6fb"><title>CAIS Workspace</title>
-  <link rel="icon" type="image/png" href="/logos/cais.png"><link rel="stylesheet" href="/vendor/xterm.css"><link rel="stylesheet" href="/style.css">
+  <link rel="icon" type="image/png" href="/logos/cais.png"><link rel="stylesheet" href="/vendor/xterm.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/trio-layout.css">
   <script defer src="/vendor/xterm.js"></script><script defer src="/vendor/fit.js"></script><script defer src="/vendor/markdown-it.min.js"></script><script defer src="/synthesis.js"></script><script defer src="/app.js"></script>
 </head>
 <body>
@@ -32,6 +32,7 @@
       </div>
       <button class="secondary" id="new-session" type="button" disabled>New session</button>
     </div>
+    <button class="secondary" id="split-layout" hidden type="button" aria-pressed="false">Stack panes</button>
     <button class="secondary" id="view" type="button">Live replies</button>
   </div>
   <dialog id="session-dialog" aria-labelledby="session-title">
