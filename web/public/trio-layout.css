@@ -1,4 +1,4 @@
-/* Browser preview of the three-pane desktop workflow. */
+/* Three-pane browser workspace. */
 .trio-layout {
   color-scheme: dark;
   --surface: #181e26;
@@ -78,15 +78,15 @@
 .trio-layout :is(#password,#rename-name,#session-name,#team-dialog input,#team-dialog textarea) { background: #111820; }
 .trio-layout .card { background: #171e27; }
 .trio-layout :is(#create-session,#team-submit) { color: #112334; }
-.trio-layout .preview-locked #entry { flex: initial; padding: 10px 14px 0; place-items: stretch; }
-.trio-layout .preview-locked .card { width: 100%; padding: 12px 15px; }
-.trio-layout .preview-locked .card h1 { font-size: 17px; letter-spacing: -.02em; margin: 0 0 8px; }
-.trio-layout .preview-locked #login { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.trio-layout .preview-locked #login label { margin: 0; font-size: 13px; }
-.trio-layout .preview-locked #password { width: min(200px,100%); padding: 5px 8px; }
-.trio-layout .preview-locked #join { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; }
-.trio-layout .preview-locked #workspace[hidden] { display: block !important; }
-.trio-layout .preview-locked :is(.workspace-bar,.focus-pane,.agent-state,#synthesis) { display: none; }
+.trio-layout .workspace-locked #entry { flex: initial; padding: 10px 14px 0; place-items: stretch; }
+.trio-layout .workspace-locked .card { width: 100%; padding: 12px 15px; }
+.trio-layout .workspace-locked .card h1 { font-size: 17px; letter-spacing: -.02em; margin: 0 0 8px; }
+.trio-layout .workspace-locked #login { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.trio-layout .workspace-locked #login label { margin: 0; font-size: 13px; }
+.trio-layout .workspace-locked #password { width: min(200px,100%); padding: 5px 8px; }
+.trio-layout .workspace-locked #join { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; }
+.trio-layout .workspace-locked #workspace[hidden] { display: block !important; }
+.trio-layout .workspace-locked :is(.workspace-bar,.focus-pane,.agent-state,#synthesis) { display: none; }
 @media (max-width: 760px) {
   .trio-layout #workspace { padding: 8px; }
   .trio-layout .agent-grid { grid-template-columns: 1fr; }

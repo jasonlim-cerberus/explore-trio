@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="trio-layout">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f7f6fb"><title>CAIS Workspace</title>
+  <meta name="theme-color" content="#10141b"><title>Explore Trio</title>
   <link rel="icon" type="image/png" href="/logos/cais.png"><link rel="stylesheet" href="/vendor/xterm.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/trio-layout.css">
   <script defer src="/vendor/xterm.js"></script><script defer src="/vendor/fit.js"></script><script defer src="/vendor/markdown-it.min.js"></script><script defer src="/synthesis.js"></script><script defer src="/app.js"></script>
 </head>
 <body>
 <header><img src="/logos/cais.png" alt="Center for AI Safety" width="36" height="36"><span id="status" role="status"></span><button id="logout" hidden>Sign out</button></header>
 <main id="entry">
-  <section class="card"><h1 id="entry-heading">Shared workspace</h1>
+  <section class="card"><h1>Open your workspace</h1>
   <button id="google-signin" hidden>Continue with Google</button>
   <form id="login" hidden><label for="password">Workspace password</label><input id="password" type="password" autocomplete="current-password" required disabled><button id="join" disabled>Open workspace</button></form>
   <div id="private-route" hidden><p>Open the VM from its private network or VPN. Sign in as <strong>trio-access</strong> with the workspace password.</p>
@@ -33,7 +33,7 @@
       <button class="secondary" id="new-session" type="button" disabled>New session</button>
     </div>
     <button class="secondary" id="split-layout" hidden type="button" aria-pressed="false">Stack panes</button>
-    <button class="secondary" id="view" type="button">Live replies</button>
+    <button class="secondary" id="view" type="button">Open terminal</button>
   </div>
   <dialog id="session-dialog" aria-labelledby="session-title">
     <form id="session-form">
@@ -104,14 +104,14 @@
       </div>
     </section>
     <form id="compose" class="compose">
-      <textarea id="prompt" rows="2" maxlength="8000" aria-label="Shared prompt" placeholder="Ask the selected agents…"></textarea>
+      <textarea id="prompt" rows="2" maxlength="8000" aria-label="Shared prompt" placeholder="Message the selected agents…"></textarea>
       <div class="compose-bar">
         <fieldset><legend class="sr-only">Send to</legend>
           <label><input type="checkbox" name="agent" value="claude" checked><span>Claude</span></label>
           <label><input type="checkbox" name="agent" value="codex" checked><span>Codex</span></label>
           <label><input type="checkbox" name="agent" value="agy" checked><span>Antigravity</span></label>
         </fieldset>
-        <div class="compose-actions"><label class="vary"><input id="vary" type="checkbox"> Different angles</label><button id="send" disabled>Send <span aria-hidden="true">↑</span></button></div>
+        <div class="compose-actions"><label class="vary"><input id="vary" type="checkbox"> Different angles</label><span class="send-hint">Enter to send · Shift+Enter for a new line</span><button id="send" disabled>Send <span aria-hidden="true">↑</span></button></div>
       </div>
       <p id="send-notice" role="status"></p>
     </form>

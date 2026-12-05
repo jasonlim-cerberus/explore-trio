@@ -1,10 +1,8 @@
 const $ = id => document.getElementById(id);
 const api = '/api/terminal';
-const trioLayout = new URL(location.href).searchParams.get('ui') === 'trio';
-const startingView = trioLayout ? 'compare' : 'terminal';
 let terminal, fit, observer, socket, retry, running = false, delay = 700;
 const encoder = new TextEncoder();
-let view = 'terminal';
+let view = 'compare';
 let terminalAttaching = false, terminalReady = false;
 let sending = false;
 let available = new Set();
@@ -56,7 +54,7 @@ function showSessions(items) {
 function clearCards() {
   trioSynthesis.reset();
   for (const activity of document.querySelectorAll('.activity')) {
-    activity.open = trioLayout;
+    activity.open = true;
     delete activity.dataset.visited;
   }
   paintPanes({});
@@ -79,7 +77,7 @@ function chooseSession(next) {
   $('send-notice').textContent = '';
   clearCards();
   showSessions(catalog);
-  openView(catalog.find(s => s.id === room)?.live === false ? 'compare' : startingView);
+  openView(catalog.find(s => s.id === room)?.live === false ? 'compare' : view);
 }
 $('sessions').onchange = () => chooseSession($('sessions').value);
 function sendSessionRequest(request) {
@@ -290,7 +288,7 @@ function paintPanes(panes) {
     const snapshot = card.querySelector('.snapshot');
     const pane = panes[name];
     const atEnd = scroller.clientHeight > 0 && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 24;
-    const text = pane?.text || (trioLayout && !running ? 'Sign in to see terminal output.' : 'No terminal output available.');
+    const text = pane?.text || (!running ? 'Sign in to see terminal output.' : 'No terminal output available.');
     if (snapshot.textContent !== text) {
       snapshot.textContent = text;
       if (atEnd) scroller.scrollTop = scroller.scrollHeight;
@@ -434,8 +432,7 @@ $('compose').onsubmit = event => {
 };
 $('prompt').onkeydown = event => {
   if (event.isComposing || event.keyCode === 229) return;
-  const enterToSend = trioLayout ? !event.shiftKey && !event.altKey : event.ctrlKey || event.metaKey;
-  if (event.key === 'Enter' && enterToSend) {
+  if (event.key === 'Enter' && !event.shiftKey && !event.altKey) {
     event.preventDefault();
     $('compose').requestSubmit();
   }
@@ -479,13 +476,11 @@ function loginScreen(message = '') {
   $('send-notice').textContent = '';
   $('workspace').hidden = $('logout').hidden = true;
   $('entry').hidden = false;
-  if (trioLayout) {
-    document.body.classList.add('preview-locked');
-    $('workspace').inert = true;
-    $('workspace').classList.remove('terminal-workspace');
-    $('compare').hidden = false;
-    $('terminal').hidden = true;
-  }
+  document.body.classList.add('workspace-locked');
+  $('workspace').inert = true;
+  $('workspace').classList.remove('terminal-workspace');
+  $('compare').hidden = false;
+  $('terminal').hidden = true;
   $('status').textContent = '';
   $('notice').textContent = message;
 }
@@ -497,7 +492,6 @@ async function check() {
     $('password').disabled = $('join').disabled = !info.configured;
     $('login').hidden = !info.configured || !!info.google;
     $('google-signin').hidden = !info.google;
-    $('entry-heading').textContent = trioLayout ? 'Open your workspace' : info.google ? 'Your workspace' : 'Shared workspace';
     $('private-route').hidden = info.configured;
     loginScreen();
     if (!info.configured) $('status').textContent = 'Private access';
@@ -537,11 +531,9 @@ function openWorkspace() {
   running = true;
   $('entry').hidden = true;
   $('workspace').hidden = $('logout').hidden = false;
-  if (trioLayout) {
-    document.body.classList.remove('preview-locked');
-    $('workspace').inert = false;
-  }
-  openView(startingView);
+  document.body.classList.remove('workspace-locked');
+  $('workspace').inert = false;
+  openView('compare');
 }
 $('view').onclick = () => openView(view === 'compare' ? 'terminal' : 'compare');
 function openView(mode) {
@@ -550,8 +542,8 @@ function openView(mode) {
   $('workspace').classList.toggle('terminal-workspace', view === 'terminal');
   $('terminal').hidden = view !== 'terminal';
   $('compare').hidden = view !== 'compare';
-  $('view').textContent = view === 'compare' ? 'Open terminal' : trioLayout ? 'Trio layout' : 'Live replies';
-  $('split-layout').hidden = !trioLayout || view !== 'compare';
+  $('view').textContent = view === 'compare' ? 'Open terminal' : 'Trio layout';
+  $('split-layout').hidden = view !== 'compare';
   if (view === 'terminal') mountTerminal();
   connect();
 }
@@ -634,14 +626,7 @@ function connect() {
     delay = Math.min(delay * 2, 10000);
   };
 }
-if (trioLayout) {
-  document.documentElement.classList.add('trio-layout');
-  document.title = 'Trio · Explore';
-  $('prompt').placeholder = 'Message the selected agents…';
-  const hint = document.createElement('span');
-  hint.className = 'send-hint';
-  hint.textContent = 'Enter to send · Shift+Enter for a new line';
-  $('send').before(hint);
+function setUpPaneControls() {
   const desk = $('compare');
   const split = $('split-layout');
   split.onclick = () => {
@@ -677,4 +662,5 @@ if (trioLayout) {
     if (event.key === 'Escape' && desk.dataset.focus) focusPane(desk.dataset.focus);
   });
 }
+setUpPaneControls();
 check();
