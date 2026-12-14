@@ -26,6 +26,11 @@ th:first-child.domain, tbody th, tfoot th { text-align: left; padding-left: 12px
 .groups th { padding-block: 8px; color: #a5b6c8; font-size: .72rem; font-weight: 550; }
 .groups th:last-child { color: #a4ddff; background: #1c2a39; }
 .raters th { font-size: .9rem; }
+.raters [data-rater] { position: relative; padding: 0; }
+.raters button { width: 100%; padding: 10px 0; border-radius: 0; color: inherit; background: none; font: inherit; cursor: help; text-decoration: underline dotted #75899c; text-underline-offset: 4px; }
+.raters button:focus-visible { outline-offset: -3px; }
+.raters [role=tooltip] { position: absolute; z-index: 1; bottom: calc(100% - 1px); left: 50%; transform: translateX(-50%); width: max-content; padding: 6px 10px; border: 1px solid #58728b; border-radius: 5px; background: #223446; color: #edf5ff; font-size: .8rem; font-weight: 550; }
+.raters th:last-child [role=tooltip] { left: auto; right: 0; transform: none; }
 thead { background: #18212c; }
 tbody th, tbody td { border-top: 1px solid #2b3745; }
 tbody th { color: #dce5ef; font-weight: 450; font-size: .91rem; }
@@ -48,5 +53,5 @@ tfoot small { font-size: .73rem; font-weight: 450; color: #b7c8d8; }
   .groups th { font-size: .62rem; }
   .raters th { font-size: .76rem; }
   .long-name { display: none; }
-  abbr.short-name { display: inline !important; text-decoration: none; }
+  .short-name { display: inline !important; }
 }

@@ -14,7 +14,24 @@ function signIn(message) {
   notice(message);
 }
 
-function draw(domains) {
+const raterHeaders = [...document.querySelectorAll('[data-rater]')];
+function showModel(header) {
+  for (const cell of raterHeaders) {
+    const tip = cell.querySelector('[role="tooltip"]');
+    tip.hidden = cell !== header || !tip.textContent;
+  }
+}
+for (const header of raterHeaders) {
+  const button = header.querySelector('button');
+  header.onpointerenter = event => { if (event.pointerType !== 'touch') showModel(header); };
+  header.onpointerleave = () => { if (!button.matches(':focus-visible')) showModel(null); };
+  button.onfocus = button.onclick = () => showModel(header);
+  button.onblur = () => showModel(null);
+}
+document.addEventListener('pointerdown', event => { if (!event.target.closest('[data-rater]')) showModel(null); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') showModel(null); });
+
+function draw({domains, models = {}}) {
   if (!Array.isArray(domains) || domains.length !== 10) throw Error('Incomplete report');
   const rows = document.createDocumentFragment();
   const totals = [0, 0, 0, 0];
@@ -43,6 +60,11 @@ function draw(domains) {
     if (!index) cell.className = 'reference';
     cell.textContent = value;
   });
+  for (const header of raterHeaders) {
+    const name = models[header.dataset.rater];
+    header.querySelector('[role="tooltip"]').textContent = typeof name === 'string' ? name : '';
+    header.querySelector('button').disabled = !name;
+  }
   el('report').hidden = false;
   notice('');
 }
@@ -62,7 +84,7 @@ function readReport() {
   socket.onclose = ({code}) => {
     if (code === 4401) return signIn('Sign in to view this workspace’s scores.');
     if (code === 1000) {
-      try { draw(JSON.parse(data + decoder.decode()).domains); return; } catch {}
+      try { draw(JSON.parse(data + decoder.decode())); return; } catch {}
     }
     notice(code === 4404 ? 'This scorecard is unavailable in this workspace.' : 'The scores could not be loaded.');
     el('retry').hidden = false;
