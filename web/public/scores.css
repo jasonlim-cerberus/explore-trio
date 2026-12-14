@@ -10,8 +10,7 @@ a { color: #b8c8d9; text-decoration: none; font-size: .83rem; }
 a:hover { text-decoration: underline; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 650; color: #eef3fa; font-size: 1rem; }
 main { padding-block: clamp(28px, 5vh, 64px) 35px; }
-h1 { font: 400 clamp(2.2rem, 5vw, 3.9rem)/1.05 'Source Serif', Georgia, serif; letter-spacing: -.04em; margin: 0; }
-.lede { max-width: 63ch; color: #bfccda; line-height: 1.55; margin: 12px 0 28px; }
+h1 { font: 400 clamp(2.2rem, 5vw, 3.9rem)/1.05 'Source Serif', Georgia, serif; letter-spacing: -.04em; text-align: center; margin: 0 0 28px; }
 #status, label { color: #b8c8d9; font-size: .9rem; }
 label { display: block; margin-bottom: .5rem; }
 .controls { display: flex; gap: .5rem; flex-wrap: wrap; }
