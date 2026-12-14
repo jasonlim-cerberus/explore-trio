@@ -37,7 +37,6 @@ tfoot { background: #1c2c3b; }
 tfoot td, tfoot th { padding-block: 15px; border-top: 1px solid #536f86; font-size: 1.12rem; font-weight: 650; }
 tfoot td:not(.reference) { color: #a8deff; }
 tfoot small { font-size: .73rem; font-weight: 450; color: #b7c8d8; }
-.note { max-width: 82ch; color: #a3b1c0; font-size: .79rem; line-height: 1.6; margin: 15px 0 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 570px) {
   .masthead, main { width: calc(100% - 24px); }
