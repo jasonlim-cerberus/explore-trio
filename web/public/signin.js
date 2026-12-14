@@ -1,8 +1,8 @@
 const params = new URLSearchParams(location.search);
 const owner = params.get('access') === 'owner';
 const destination = new URL(sessionStorage.getItem('trio-signin-return') || '/', location.origin);
-const allowedPath = owner ? '/dashboard.html' : '/';
-const next = destination.origin === location.origin && destination.pathname === allowedPath ? destination.href : allowedPath;
+const allowedPaths = owner ? ['/dashboard.html'] : ['/', '/scores.html'];
+const next = destination.origin === location.origin && allowedPaths.includes(destination.pathname) ? destination.href : allowedPaths[0];
 const incoming = new URLSearchParams(location.hash.slice(1)).get('invite');
 if (incoming && /^[A-Za-z0-9_-]{43}$/.test(incoming)) sessionStorage.setItem('trio-invitation', incoming);
 history.replaceState(null, '', location.pathname + location.search);

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>GPT-6 Astra scorecard · Trio</title>
+  <link rel="icon" href="/logos/cais.png">
+  <link rel="stylesheet" href="/scores.css">
+  <script defer src="/scores.js"></script>
+</head>
+<body>
+  <header><div class="masthead"><a href="/" class="brand"><img src="/logos/cais.png" alt="" width="28" height="28">Trio</a><a href="/">Open workspace <span aria-hidden="true">↗</span></a></div></header>
+  <main>
+    <h1>GPT-6 Astra scorecard</h1>
+    <p class="lede">Codex, Claude, and Antigravity each estimated GPT-6 Astra’s score across ten cognitive domains.</p>
+    <p id="status" role="status">Loading scores…</p>
+    <form id="login" hidden><label for="password">Workspace password</label><div class="controls"><input type="password" id="password" autocomplete="current-password" required><button>View scores</button></div></form>
+    <button id="google" hidden>Continue with Google</button>
+    <button id="retry" hidden>Try again</button>
+    <div id="report" hidden>
+      <table>
+        <caption class="sr-only">GPT-5 reference and three estimates for GPT-6 Astra. Domain scores are out of ten and totals are out of one hundred.</caption>
+        <thead>
+          <tr class="groups"><th rowspan="2" scope="col" class="domain">Cognitive domain</th><th scope="col">Reference</th><th colspan="3" scope="colgroup">GPT-6 Astra estimates</th></tr>
+          <tr class="raters"><th scope="col">GPT-5</th><th scope="col">Codex</th><th scope="col">Claude</th><th scope="col"><span class="long-name">Antigravity</span><abbr class="short-name" title="Antigravity">Agy</abbr></th></tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot><tr><th scope="row">Total <small>/ 100</small></th></tr></tfoot>
+      </table>
+      <p class="note">Each domain carries 10 points. The GPT-5 column shows the reference scores quoted by all three agents. The other columns reproduce their individual estimates from the December 14, 2026 Trio session.</p>
+    </div>
+  </main>
+</body>
+</html>

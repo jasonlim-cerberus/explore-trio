@@ -14,6 +14,8 @@ Run `npm ci && npm run build` with Node 24. Deploy with `vercel deploy --prod` f
 
 ## Explore Trio production
 
+`/scores.html` displays the individual GPT-6 Astra estimates from the December 14 Trio session. The authenticated user's VM serves `/var/lib/trio-reports/gpt-6-astra.json` through a read-only channel. The report contains a `domains` array with the domain name in `domain` and integer scores in `reference`, `codex`, `claude`, and `agy`. Totals are calculated from those rows.
+
 Workspace sign-in lasts up to seven days and owner sign-in lasts up to one day. The browser stores an HttpOnly, Secure, SameSite=Strict cookie. On the VM, `trio_session_lease.py` keeps one authenticated loopback Cockpit connection open until expiry or sign-out so the browser can close and reopen. It receives the Cockpit session cookie on stdin. It stores no password or cookie on disk. Restarting Cockpit or the VM can require a fresh sign-in.
 
 The Vercel production function connects to `https://164.152.22.85`. The VM exposes an NGINX origin on TCP 443. It requires a client certificate before proxying the Cockpit login and WebSocket endpoints. Cockpit listens on `127.0.0.1:9090` and retains its workspace account authentication. The browser never receives the Vercel client key.

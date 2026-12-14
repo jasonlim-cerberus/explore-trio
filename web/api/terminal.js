@@ -248,6 +248,7 @@ server.on('upgrade', async (req, socket, head) => {
     const channel = randomUUID();
     let ready = false;
     const view = dimensions.get('view');
+    const scorecard = view === 'scorecard';
     const structured = view === 'compare' || view === 'dashboard';
     const catalogChannel = view === 'workspace-terminal' ? randomUUID() : null;
     const catalogDecoder = new TextDecoder();
@@ -282,7 +283,10 @@ server.on('upgrade', async (req, socket, head) => {
       if (msg.command === 'init') {
         if (msg.problem) return stop(msg.problem === 'no-session' ? 4401 : 1011, 'Session unavailable');
         control({ command: 'init', version: 1 });
-        if (catalogChannel || structured) {
+        if (scorecard) {
+          control({command:'open', channel, payload:'stream', binary:'raw',
+            spawn:['/usr/bin/cat', '/var/lib/trio-reports/gpt-6-astra.json']});
+        } else if (catalogChannel || structured) {
           control({command:'open', channel:catalogChannel || channel, payload:'stream', binary:'raw',
             spawn:view === 'dashboard' ? ['/usr/bin/python3', '/opt/trio/app/trio_dashboard.py']
               : ['/usr/bin/python3', '/opt/trio/app/trio_web.py', ...(catalogChannel ? ['--catalog'] : []), room]});
@@ -297,10 +301,12 @@ server.on('upgrade', async (req, socket, head) => {
         ready = false;
         if (client.readyState === WebSocket.OPEN) client.send('terminal-ended');
       } else if (msg.command === 'close' && (msg.channel === channel || (catalogChannel && msg.channel === catalogChannel))) {
+        if (scorecard && msg['exit-status']) return stop(4404, 'Scorecard unavailable in this workspace');
         stop(msg.problem ? 1011 : 1000, 'Terminal closed');
       } else if (msg.command === 'ping') control({ ...msg, command: 'pong' });
     });
     client.on('message', (data, binary) => {
+      if (scorecard) return;
       if (vm.readyState !== WebSocket.OPEN) return;
       if (vm.bufferedAmount > 2 ** 20) return stop(1013, 'Connection is busy');
       if (catalogChannel && !binary) {
