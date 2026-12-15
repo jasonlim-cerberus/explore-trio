@@ -62,15 +62,14 @@ function sectionDelta(items, sections, reference) {
   return Math.max(0, Math.min(10 - reference, gain));
 }
 
-function manualDetail(domain, items, scored) {
+function manualDetail(domain, items, sections, scored, delta) {
   const table = el('manual-table').content.querySelector('table').cloneNode(true);
-  const sections = new Set(items.map(item => item.section));
   const parents = new Set(items.map(item => parentOf(item.section)));
-  const delta = sectionDelta(items, sections, domain.reference);
   table.caption.querySelector('.domain-name').textContent = domain.domain;
   table.caption.querySelector('.delta-value').textContent = delta > 0 ? '+' + delta : '0';
   table.caption.querySelector('.delta-progress').textContent = scored + ' of ' + items.length + ' scored';
-  for (const item of items) {
+  const baselineItems = (domain.baselineItems ?? []).filter(item => !sections.has(item.section));
+  for (const item of [...baselineItems, ...items]) {
     const row = table.tBodies[0].insertRow();
     row.classList.toggle('parent-item', parents.has(item.section));
     row.classList.toggle('child-item', sections.has(parentOf(item.section)));
@@ -85,7 +84,12 @@ function manualDetail(domain, items, scored) {
     row.append(name);
     row.insertCell().textContent = item.section;
     const points = row.insertCell();
-    if (item.points === null) {
+    if (!sections.has(item.section)) {
+      row.classList.add('baseline-item');
+      const label = document.createElement('small');
+      label.textContent = 'GPT-5 baseline';
+      points.append(item.gpt5Points + ' / ' + item.max, label);
+    } else if (item.points === null) {
       points.className = 'unscored';
       const limit = document.createElement('small');
       limit.textContent = item.max + ' possible';
@@ -107,7 +111,7 @@ function draw({domains, models = {}, manual = {}}) {
   const rows = document.createDocumentFragment();
   const totals = [0, 0, 0, 0];
   const manualTables = document.createDocumentFragment();
-  let allScored = 0, allItems = 0;
+  let allScored = 0, allItems = 0, totalDelta = 0;
   for (const domain of domains) {
     if (typeof domain.domain !== 'string') throw Error('Missing domain');
     const row = document.createElement('tr');
@@ -129,14 +133,23 @@ function draw({domains, models = {}, manual = {}}) {
       const scored = items.filter(item => item.points !== null).length;
       allScored += scored;
       allItems += items.length;
-      manualTables.append(manualDetail(domain, items, scored));
+      const sections = new Set(items.map(item => item.section));
+      const delta = sectionDelta(items, sections, domain.reference);
+      totalDelta += delta;
+      manualTables.append(manualDetail(domain, items, sections, scored, delta));
     }
   }
   const table = el('score-table');
   table.tBodies[0].replaceChildren(rows);
   el('manual-domains').replaceChildren(manualTables);
-  el('manual-progress').textContent = allScored + ' of ' + allItems + ' items scored';
-  manualToggle.hidden = allItems === 0;
+  const baseline = totals[0];
+  const manualTotal = baseline + totalDelta;
+  const progress = allScored + ' of ' + allItems + ' items scored';
+  el('manual-total').textContent = manualTotal;
+  el('manual-basis').textContent = 'GPT-5 baseline ' + baseline + ' + ' + totalDelta + ' manual points · ' + progress;
+  el('manual-dialog-total').textContent = manualTotal + ' / 100 · +' + totalDelta + ' vs GPT-5';
+  el('manual-progress').textContent = progress;
+  el('manual-summary').hidden = allItems === 0;
   const total = table.tFoot.rows[0];
   total.replaceChildren(total.firstElementChild);
   totals.forEach((value, index) => {

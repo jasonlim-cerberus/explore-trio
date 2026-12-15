@@ -18,9 +18,16 @@
     <button id="google" hidden>Continue with Google</button>
     <button id="retry" hidden>Try again</button>
     <div id="report" hidden>
+      <section id="manual-summary" aria-labelledby="manual-summary-title" hidden>
+        <div>
+          <h2 id="manual-summary-title">Current manual score</h2>
+          <p class="manual-score"><strong id="manual-total"></strong><span> / 100</span></p>
+          <p id="manual-basis"></p>
+        </div>
+        <button id="manual-toggle" type="button" aria-haspopup="dialog" aria-controls="manual-dialog" aria-expanded="false">Manual scores <span aria-hidden="true">›</span></button>
+      </section>
       <div class="score-heading">
         <h2>Agent estimates</h2>
-        <button id="manual-toggle" type="button" aria-haspopup="dialog" aria-controls="manual-dialog" aria-expanded="false" hidden>Manual scores <span aria-hidden="true">›</span></button>
       </div>
       <table id="score-table">
         <caption class="sr-only">GPT-5 scores and three estimates for GPT-6 Astra. Domain scores are out of ten and totals are out of one hundred.</caption>
@@ -41,7 +48,7 @@
       </table>
       <dialog id="manual-dialog" aria-labelledby="manual-title" aria-describedby="manual-progress">
         <div class="manual-head">
-          <div><h2 id="manual-title">Manual scores</h2><p id="manual-progress"></p></div>
+          <div><h2 id="manual-title">Manual scores</h2><p id="manual-dialog-total"></p><p id="manual-progress"></p></div>
           <button id="manual-close" type="button" aria-label="Close manual scores" autofocus>×</button>
         </div>
         <div id="manual-domains" tabindex="0" role="region" aria-label="Manual scores by cognitive domain"></div>
