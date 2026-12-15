@@ -146,7 +146,6 @@ function draw({domains, models = {}, manual = {}}) {
   const manualTotal = baseline + totalDelta;
   const progress = allScored + ' of ' + allItems + ' items scored';
   el('manual-total').textContent = manualTotal;
-  el('manual-basis').textContent = 'GPT-5 baseline ' + baseline + ' + ' + totalDelta + ' manual points · ' + progress;
   el('manual-dialog-total').textContent = manualTotal + ' / 100 · +' + totalDelta + ' vs GPT-5';
   el('manual-progress').textContent = progress;
   el('manual-summary').hidden = allItems === 0;
