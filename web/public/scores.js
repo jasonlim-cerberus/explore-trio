@@ -95,7 +95,15 @@ function manualDetail(domain, items, sections, scored, delta) {
       limit.textContent = item.max + ' possible';
       points.append('Unscored', limit);
     } else {
-      points.textContent = item.max === null ? String(item.points) : item.points + ' / ' + item.max;
+      const baseline = item.gpt5Points ?? item.gpt5GroupPoints;
+      if (Number.isInteger(baseline) && Number.isInteger(item.max)) {
+        const comparison = document.createElement('small');
+        const max = baseline + item.max;
+        comparison.textContent = 'GPT-5 ' + baseline + '/' + max + ' · Δ ' + (item.points > 0 ? '+' : '') + item.points;
+        points.append((baseline + item.points) + ' / ' + max, comparison);
+      } else {
+        points.textContent = item.max === null ? String(item.points) : item.points + ' / ' + item.max;
+      }
       if (item.outcome) {
         const outcome = document.createElement('small');
         outcome.textContent = item.outcome;
