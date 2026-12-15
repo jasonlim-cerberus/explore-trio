@@ -58,15 +58,8 @@ function manualDetail(domain, items, id) {
     const name = document.createElement('th');
     name.scope = 'row';
     name.textContent = item.item;
-    const mobileSection = document.createElement('small');
-    mobileSection.className = 'mobile-appendix';
-    mobileSection.textContent = 'Appendix ' + item.section;
-    name.append(mobileSection);
     row.append(name);
     row.insertCell().textContent = item.section;
-    const confidence = row.insertCell();
-    confidence.dataset.confidence = item.agent;
-    confidence.textContent = item.agent;
     const points = row.insertCell();
     if (item.points === null) {
       points.className = 'unscored';
