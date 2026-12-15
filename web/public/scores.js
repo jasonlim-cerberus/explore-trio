@@ -55,6 +55,11 @@ function manualDetail(domain, items) {
     const name = document.createElement('th');
     name.scope = 'row';
     name.textContent = item.item;
+    if (item.note) {
+      const note = document.createElement('small');
+      note.textContent = item.note;
+      name.append(note);
+    }
     row.append(name);
     row.insertCell().textContent = item.section;
     const points = row.insertCell();
@@ -65,6 +70,11 @@ function manualDetail(domain, items) {
       points.append('Unscored', limit);
     } else {
       points.textContent = item.max === null ? String(item.points) : item.points + ' / ' + item.max;
+      if (item.outcome) {
+        const outcome = document.createElement('small');
+        outcome.textContent = item.outcome;
+        points.append(outcome);
+      }
     }
   }
   return table;

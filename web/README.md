@@ -16,7 +16,7 @@ Run `npm ci && npm run build` with Node 24. Deploy with `vercel deploy --prod` f
 
 `/scores.html` displays the individual GPT-6 Astra estimates from the December 14 Trio session. The authenticated user's VM serves `/var/lib/trio-reports/gpt-6-astra.json` through a read-only channel. The report contains a `domains` array with the domain name in `domain` and integer scores in `reference`, `codex`, `claude`, and `agy`. Totals are calculated from those rows.
 
-Optional `manual` entries are grouped by domain name. Each entry has an `item`, appendix `section`, `agent` confidence (Yes, No, or Unsure), `points`, and `max`. Use `null` for an unscored item or an unspecified maximum. The Manual scores panel lists every supplied item by domain and counts entries with recorded scores. It displays appendix subsections and their children together.
+Optional `manual` entries are grouped by domain name. Each entry has an `item`, appendix `section`, `agent` confidence (Yes, No, or Unsure), `points`, and `max`. Use `null` for an unscored item or an unspecified maximum. An optional `outcome` labels a recorded score, and an optional `note` explains the item. The Manual scores panel lists every supplied item by domain and counts entries with recorded scores. It displays appendix subsections and their children together.
 
 Workspace sign-in lasts up to seven days and owner sign-in lasts up to one day. The browser stores an HttpOnly, Secure, SameSite=Strict cookie. On the VM, `trio_session_lease.py` keeps one authenticated loopback Cockpit connection open until expiry or sign-out so the browser can close and reopen. It receives the Cockpit session cookie on stdin. It stores no password or cookie on disk. Restarting Cockpit or the VM can require a fresh sign-in.
 
