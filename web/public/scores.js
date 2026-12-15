@@ -42,12 +42,34 @@ el('manual-close').onclick = () => manualDialog.close();
 manualDialog.onclose = () => manualToggle.setAttribute('aria-expanded', String(manualDialog.open));
 manualDialog.onclick = event => { if (event.target === manualDialog) manualDialog.close(); };
 
-function manualDetail(domain, items) {
+function parentOf(section) {
+  return section.split('.').slice(0, -1).join('.');
+}
+
+function sectionDelta(items, sections, reference) {
+  let gain = 0;
+  for (const item of items) {
+    // A parent and its subtests describe the same points.
+    if (sections.has(parentOf(item.section))) continue;
+    if (item.points !== null) {
+      gain += item.points;
+    } else if (Number.isInteger(item.gpt5GroupPoints)) {
+      const tests = items.filter(test => parentOf(test.section) === item.section);
+      const earned = tests.reduce((sum, test) => sum + (test.points ?? 0), 0);
+      gain += Math.max(0, earned - item.gpt5GroupPoints);
+    }
+  }
+  return Math.max(0, Math.min(10 - reference, gain));
+}
+
+function manualDetail(domain, items, scored) {
   const table = el('manual-table').content.querySelector('table').cloneNode(true);
-  table.caption.textContent = domain;
   const sections = new Set(items.map(item => item.section));
-  const parentOf = section => section.slice(0, section.lastIndexOf('.'));
   const parents = new Set(items.map(item => parentOf(item.section)));
+  const delta = sectionDelta(items, sections, domain.reference);
+  table.caption.querySelector('.domain-name').textContent = domain.domain;
+  table.caption.querySelector('.delta-value').textContent = delta > 0 ? '+' + delta : '0';
+  table.caption.querySelector('.delta-progress').textContent = scored + ' of ' + items.length + ' scored';
   for (const item of items) {
     const row = table.tBodies[0].insertRow();
     row.classList.toggle('parent-item', parents.has(item.section));
@@ -104,9 +126,10 @@ function draw({domains, models = {}, manual = {}}) {
     rows.append(row);
     const items = manual[domain.domain];
     if (items?.length) {
-      allScored += items.filter(item => item.points !== null).length;
+      const scored = items.filter(item => item.points !== null).length;
+      allScored += scored;
       allItems += items.length;
-      manualTables.append(manualDetail(domain.domain, items));
+      manualTables.append(manualDetail(domain, items, scored));
     }
   }
   const table = el('score-table');

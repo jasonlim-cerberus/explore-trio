@@ -60,6 +60,9 @@ body:has(#manual-dialog[open]) { overflow: hidden; }
 .items { --rule: #393836; border: 0; }
 .items + .items { margin-top: 30px; }
 .items caption { text-align: left; margin-bottom: 10px; font: 550 1.04rem/1.4 system-ui, sans-serif; color: #f0e7d9; }
+.delta-summary { display: flex; gap: .45rem; align-items: baseline; margin-top: .2rem; font: 450 .8rem/1.45 system-ui, sans-serif; color: #c3beb5; }
+.delta-value { color: #f4d5a3; font: 650 .88rem/1.4 ui-monospace, monospace; }
+.delta-progress { margin-inline-start: auto; color: #b9b4ab; }
 .items thead { background: #292927; }
 .items thead th { color: #c3beb5; font: 550 .73rem/1.4 system-ui, sans-serif; }
 .items th, .items td { padding: 8px; }
