@@ -32,29 +32,26 @@ document.addEventListener('pointerdown', event => { if (!event.target.closest('[
 document.addEventListener('keydown', event => { if (event.key === 'Escape') showModel(null); });
 
 const manualToggle = el('manual-toggle');
+const manualDialog = el('manual-dialog');
 manualToggle.onclick = () => {
-  const expand = manualToggle.getAttribute('aria-expanded') !== 'true';
-  manualToggle.setAttribute('aria-expanded', String(expand));
-  for (const row of el('score-table').querySelectorAll('.manual-detail')) row.hidden = !expand;
+  manualDialog.showModal();
+  el('manual-domains').scrollTop = 0;
+  manualToggle.setAttribute('aria-expanded', 'true');
 };
+el('manual-close').onclick = () => manualDialog.close();
+manualDialog.onclose = () => manualToggle.setAttribute('aria-expanded', String(manualDialog.open));
+manualDialog.onclick = event => { if (event.target === manualDialog) manualDialog.close(); };
 
-function progressCell(row, scored, count) {
-  const cell = row.insertCell();
-  cell.className = 'manual-progress';
-  if (!count) {
-    cell.textContent = 'No items';
-    return;
-  }
-  const progress = document.createElement('span');
-  progress.textContent = scored + ' of ' + count;
-  cell.append(progress, ' scored');
-}
-
-function manualDetail(domain, items, id) {
+function manualDetail(domain, items) {
   const table = el('manual-table').content.querySelector('table').cloneNode(true);
-  table.caption.textContent = domain + ' manual scoring details';
+  table.caption.textContent = domain;
+  const sections = new Set(items.map(item => item.section));
+  const parentOf = section => section.slice(0, section.lastIndexOf('.'));
+  const parents = new Set(items.map(item => parentOf(item.section)));
   for (const item of items) {
     const row = table.tBodies[0].insertRow();
+    row.classList.toggle('parent-item', parents.has(item.section));
+    row.classList.toggle('child-item', sections.has(parentOf(item.section)));
     const name = document.createElement('th');
     name.scope = 'row';
     name.textContent = item.item;
@@ -70,22 +67,14 @@ function manualDetail(domain, items, id) {
       points.textContent = item.max === null ? String(item.points) : item.points + ' / ' + item.max;
     }
   }
-  const detail = document.createElement('tr');
-  detail.id = id;
-  detail.className = 'manual-detail';
-  detail.hidden = manualToggle.getAttribute('aria-expanded') !== 'true';
-  const cell = detail.insertCell();
-  cell.colSpan = columns.length + 2;
-  cell.append(table);
-  return detail;
+  return table;
 }
 
 function draw({domains, models = {}, manual = {}}) {
   if (!Array.isArray(domains) || domains.length !== 10) throw Error('Incomplete report');
   const rows = document.createDocumentFragment();
   const totals = [0, 0, 0, 0];
-  const showManual = domains.some(domain => manual[domain.domain]?.length);
-  const detailIds = [];
+  const manualTables = document.createDocumentFragment();
   let allScored = 0, allItems = 0;
   for (const domain of domains) {
     if (typeof domain.domain !== 'string') throw Error('Missing domain');
@@ -103,23 +92,18 @@ function draw({domains, models = {}, manual = {}}) {
       cell.textContent = score;
     });
     rows.append(row);
-    if (showManual) {
-      const items = manual[domain.domain] || [];
-      const scored = items.filter(item => item.points !== null).length;
-      progressCell(row, scored, items.length);
-      allScored += scored;
+    const items = manual[domain.domain];
+    if (items?.length) {
+      allScored += items.filter(item => item.points !== null).length;
       allItems += items.length;
-      if (items.length) {
-        const id = 'manual-' + items[0].section.split('.')[0];
-        detailIds.push(id);
-        rows.append(manualDetail(domain.domain, items, id));
-      }
+      manualTables.append(manualDetail(domain.domain, items));
     }
   }
   const table = el('score-table');
   table.tBodies[0].replaceChildren(rows);
-  table.querySelector('.manual-heading').hidden = !showManual;
-  manualToggle.setAttribute('aria-controls', detailIds.join(' '));
+  el('manual-domains').replaceChildren(manualTables);
+  el('manual-progress').textContent = allScored + ' of ' + allItems + ' items scored';
+  manualToggle.hidden = allItems === 0;
   const total = table.tFoot.rows[0];
   total.replaceChildren(total.firstElementChild);
   totals.forEach((value, index) => {
@@ -127,7 +111,6 @@ function draw({domains, models = {}, manual = {}}) {
     if (!index) cell.className = 'reference';
     cell.textContent = value;
   });
-  if (showManual) progressCell(total, allScored, allItems);
   for (const header of raterHeaders) {
     const name = models[header.dataset.rater];
     header.querySelector('[role="tooltip"]').textContent = typeof name === 'string' ? name : '';

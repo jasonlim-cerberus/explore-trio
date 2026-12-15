@@ -18,6 +18,10 @@
     <button id="google" hidden>Continue with Google</button>
     <button id="retry" hidden>Try again</button>
     <div id="report" hidden>
+      <div class="score-heading">
+        <h2>Agent estimates</h2>
+        <button id="manual-toggle" type="button" aria-haspopup="dialog" aria-controls="manual-dialog" aria-expanded="false" hidden>Manual scores <span aria-hidden="true">›</span></button>
+      </div>
       <table id="score-table">
         <caption class="sr-only">GPT-5 scores and three estimates for GPT-6 Astra. Domain scores are out of ten and totals are out of one hundred.</caption>
         <thead>
@@ -25,7 +29,6 @@
             <th rowspan="2" scope="col" class="domain">Cognitive domain</th>
             <th rowspan="2" scope="col" class="baseline">GPT-5</th>
             <th colspan="3" scope="colgroup">GPT-6 Astra</th>
-            <th rowspan="2" scope="col" class="manual-heading" hidden><button id="manual-toggle" type="button" aria-expanded="false">Manual score</button></th>
           </tr>
           <tr class="raters">
             <th scope="col" data-rater="codex"><button type="button" aria-describedby="model-codex">Codex</button><span id="model-codex" role="tooltip" hidden></span></th>
@@ -36,9 +39,16 @@
         <tbody></tbody>
         <tfoot><tr><th scope="row">Total <small>/ 100</small></th></tr></tfoot>
       </table>
+      <dialog id="manual-dialog" aria-labelledby="manual-title" aria-describedby="manual-progress">
+        <div class="manual-head">
+          <div><h2 id="manual-title">Manual scores</h2><p id="manual-progress"></p></div>
+          <button id="manual-close" type="button" aria-label="Close manual scores" autofocus>×</button>
+        </div>
+        <div id="manual-domains" tabindex="0" role="region" aria-label="Manual scores by cognitive domain"></div>
+      </dialog>
       <template id="manual-table">
         <table class="items">
-          <caption class="sr-only"></caption>
+          <caption></caption>
           <thead><tr><th scope="col">Item</th><th scope="col">Appendix</th><th scope="col">Points</th></tr></thead>
           <tbody></tbody>
         </table>
