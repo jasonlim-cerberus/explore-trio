@@ -31,10 +31,69 @@ for (const header of raterHeaders) {
 document.addEventListener('pointerdown', event => { if (!event.target.closest('[data-rater]')) showModel(null); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') showModel(null); });
 
-function draw({domains, models = {}}) {
+const manualToggle = el('manual-toggle');
+manualToggle.onclick = () => {
+  const expand = manualToggle.getAttribute('aria-expanded') !== 'true';
+  manualToggle.setAttribute('aria-expanded', String(expand));
+  for (const row of el('score-table').querySelectorAll('.manual-detail')) row.hidden = !expand;
+};
+
+function progressCell(row, scored, count) {
+  const cell = row.insertCell();
+  cell.className = 'manual-progress';
+  if (!count) {
+    cell.textContent = 'No items';
+    return;
+  }
+  const progress = document.createElement('span');
+  progress.textContent = scored + ' of ' + count;
+  cell.append(progress, ' scored');
+}
+
+function manualDetail(domain, items, id) {
+  const table = el('manual-table').content.querySelector('table').cloneNode(true);
+  table.caption.textContent = domain + ' manual scoring details';
+  for (const item of items) {
+    const row = table.tBodies[0].insertRow();
+    const name = document.createElement('th');
+    name.scope = 'row';
+    name.textContent = item.item;
+    const mobileSection = document.createElement('small');
+    mobileSection.className = 'mobile-appendix';
+    mobileSection.textContent = 'Appendix ' + item.section;
+    name.append(mobileSection);
+    row.append(name);
+    row.insertCell().textContent = item.section;
+    const confidence = row.insertCell();
+    confidence.dataset.confidence = item.agent;
+    confidence.textContent = item.agent;
+    const points = row.insertCell();
+    if (item.points === null) {
+      points.className = 'unscored';
+      const limit = document.createElement('small');
+      limit.textContent = item.max + ' possible';
+      points.append('Unscored', limit);
+    } else {
+      points.textContent = item.max === null ? String(item.points) : item.points + ' / ' + item.max;
+    }
+  }
+  const detail = document.createElement('tr');
+  detail.id = id;
+  detail.className = 'manual-detail';
+  detail.hidden = manualToggle.getAttribute('aria-expanded') !== 'true';
+  const cell = detail.insertCell();
+  cell.colSpan = columns.length + 2;
+  cell.append(table);
+  return detail;
+}
+
+function draw({domains, models = {}, manual = {}}) {
   if (!Array.isArray(domains) || domains.length !== 10) throw Error('Incomplete report');
   const rows = document.createDocumentFragment();
   const totals = [0, 0, 0, 0];
+  const showManual = domains.some(domain => manual[domain.domain]?.length);
+  const detailIds = [];
+  let allScored = 0, allItems = 0;
   for (const domain of domains) {
     if (typeof domain.domain !== 'string') throw Error('Missing domain');
     const row = document.createElement('tr');
@@ -51,15 +110,31 @@ function draw({domains, models = {}}) {
       cell.textContent = score;
     });
     rows.append(row);
+    if (showManual) {
+      const items = manual[domain.domain] || [];
+      const scored = items.filter(item => item.points !== null).length;
+      progressCell(row, scored, items.length);
+      allScored += scored;
+      allItems += items.length;
+      if (items.length) {
+        const id = 'manual-' + items[0].section.split('.')[0];
+        detailIds.push(id);
+        rows.append(manualDetail(domain.domain, items, id));
+      }
+    }
   }
-  document.querySelector('tbody').replaceChildren(rows);
-  const total = document.querySelector('tfoot tr');
+  const table = el('score-table');
+  table.tBodies[0].replaceChildren(rows);
+  table.querySelector('.manual-heading').hidden = !showManual;
+  manualToggle.setAttribute('aria-controls', detailIds.join(' '));
+  const total = table.tFoot.rows[0];
   total.replaceChildren(total.firstElementChild);
   totals.forEach((value, index) => {
     const cell = total.insertCell();
     if (!index) cell.className = 'reference';
     cell.textContent = value;
   });
+  if (showManual) progressCell(total, allScored, allItems);
   for (const header of raterHeaders) {
     const name = models[header.dataset.rater];
     header.querySelector('[role="tooltip"]').textContent = typeof name === 'string' ? name : '';
