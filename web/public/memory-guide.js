@@ -37,7 +37,7 @@ function downloadPng(blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'trio-memory-tests.png';
+  link.download = card.dataset.filename || 'trio-memory-tests.png';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

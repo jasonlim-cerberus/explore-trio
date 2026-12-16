@@ -46,20 +46,20 @@ function parentOf(section) {
   return section.split('.').slice(0, -1).join('.');
 }
 
-function sectionDelta(items, sections, reference) {
-  let gain = 0;
+function sectionGains(items, sections) {
+  const gains = [];
   for (const item of items) {
     // A parent and its subtests describe the same points.
     if (sections.has(parentOf(item.section))) continue;
-    if (item.points !== null) {
-      gain += item.points;
-    } else if (Number.isInteger(item.gpt5GroupPoints)) {
+    let points = item.points;
+    if (points === null && Number.isInteger(item.gpt5GroupPoints)) {
       const tests = items.filter(test => parentOf(test.section) === item.section);
       const earned = tests.reduce((sum, test) => sum + (test.points ?? 0), 0);
-      gain += Math.max(0, earned - item.gpt5GroupPoints);
+      points = Math.max(0, earned - item.gpt5GroupPoints);
     }
+    if (points) gains.push({item, points});
   }
-  return Math.max(0, Math.min(10 - reference, gain));
+  return gains;
 }
 
 function manualDetail(domain, items, sections, scored, delta) {
@@ -119,6 +119,9 @@ function draw({domains, models = {}, manual = {}}) {
   const rows = document.createDocumentFragment();
   const totals = [0, 0, 0, 0];
   const manualTables = document.createDocumentFragment();
+  const view = new URLSearchParams(location.search).get('view');
+  const deltaRows = document.createDocumentFragment();
+  let listedDelta = 0;
   let allScored = 0, allItems = 0, totalDelta = 0;
   for (const domain of domains) {
     if (typeof domain.domain !== 'string') throw Error('Missing domain');
@@ -136,15 +139,28 @@ function draw({domains, models = {}, manual = {}}) {
       cell.textContent = score;
     });
     rows.append(row);
-    const items = manual[domain.domain];
-    if (items?.length) {
+    const items = manual[domain.domain] ?? [];
+    const sections = new Set(items.map(item => item.section));
+    const gains = sectionGains(items, sections);
+    const gain = gains.reduce((sum, entry) => sum + entry.points, 0);
+    const delta = Math.max(0, Math.min(10 - domain.reference, gain));
+    totalDelta += delta;
+    if (items.length) {
       const scored = items.filter(item => item.points !== null).length;
       allScored += scored;
       allItems += items.length;
-      const sections = new Set(items.map(item => item.section));
-      const delta = sectionDelta(items, sections, domain.reference);
-      totalDelta += delta;
       manualTables.append(manualDetail(domain, items, sections, scored, delta));
+    }
+    if (view === 'delta' && !['Long-Term Memory Storage', 'Long-Term Memory Retrieval'].includes(domain.domain)) {
+      const deltaRow = document.createElement('tr');
+      deltaRow.append(heading.cloneNode(true));
+      deltaRow.insertCell().textContent = gains.map(({item, points}) =>
+        item.section + ' ' + item.item.split(' (')[0] + ' +' + points).join(' · ');
+      const value = deltaRow.insertCell();
+      value.textContent = delta > 0 ? '+' + delta : '0';
+      value.classList.toggle('no-gain', !delta);
+      deltaRows.append(deltaRow);
+      listedDelta += delta;
     }
   }
   const table = el('score-table');
@@ -169,11 +185,25 @@ function draw({domains, models = {}, manual = {}}) {
     header.querySelector('[role="tooltip"]').textContent = typeof name === 'string' ? name : '';
     header.querySelector('button').disabled = !name;
   }
-  const showMemory = new URLSearchParams(location.search).get('view') === 'memory';
-  el('report').hidden = el('score-title').hidden = showMemory;
-  el('memory-guide').hidden = !showMemory;
-  if (showMemory) {
-    document.title = 'Long-term memory tests · Trio';
+  const sharing = view === 'memory' || view === 'delta';
+  el('report').hidden = el('score-title').hidden = sharing;
+  el('memory-guide').hidden = !sharing;
+  if (sharing) {
+    const showDelta = view === 'delta';
+    const card = el('memory-card');
+    card.querySelector('table').hidden = card.querySelector('footer').hidden = showDelta;
+    el('delta-table').hidden = !showDelta;
+    if (showDelta) {
+      el('guide-title').textContent = 'Deltas excluding F & G';
+      card.querySelector('.guide-score span').textContent = 'Full AGI score';
+      el('delta-table').tBodies[0].replaceChildren(deltaRows);
+      el('delta-total').textContent = listedDelta > 0 ? '+' + listedDelta : '0';
+      card.dataset.filename = 'trio-astra-score-deltas.png';
+      const other = el('guide-other-view');
+      other.href = '/scores.html?view=memory';
+      other.textContent = 'F & G testing table';
+    }
+    document.title = el('guide-title').textContent + ' · Trio';
     el('guide-score').textContent = manualTotal + ' / 100';
     const tests = Object.values(manual).flat();
     for (const label of el('memory-guide').querySelectorAll('[data-materials-for]')) {

@@ -28,7 +28,10 @@
       </section>
       <div class="score-heading">
         <h2>Agent estimates</h2>
-        <a href="/scores.html?view=memory">F &amp; G testing table ↗</a>
+        <nav class="score-links" aria-label="Shareable tables">
+          <a href="/scores.html?view=delta">Deltas excluding F &amp; G ↗</a>
+          <a href="/scores.html?view=memory">F &amp; G testing table ↗</a>
+        </nav>
       </div>
       <table id="score-table">
         <caption class="sr-only">GPT-5 scores and three estimates for GPT-6 Astra. Domain scores are out of ten and totals are out of one hundred.</caption>
@@ -63,8 +66,9 @@
       </template>
     </div>
     <section id="memory-guide" hidden aria-labelledby="guide-title">
-      <nav class="guide-tools" aria-label="Memory table actions">
+      <nav class="guide-tools" aria-label="Table actions">
         <a href="/scores.html">← Scorecard</a>
+        <a id="guide-other-view" href="/scores.html?view=delta">Deltas excluding F &amp; G</a>
         <span id="guide-message" role="status"></span>
         <button type="button" id="guide-download">Download PNG</button>
         <button type="button" id="guide-copy">Copy image</button>
@@ -91,6 +95,12 @@
             </tbody>
           </table>
           <footer class="guide-sources"><span>Rubric</span> <a href="https://www.agidefinition.ai/paper.pdf#page=38">Appendix F · pp. 38–41</a> <a href="https://www.agidefinition.ai/paper.pdf#page=41">Appendix G · pp. 41–43</a></footer>
+          <table id="delta-table" class="guide-table" aria-label="Astra's score gains over GPT-5 outside sections F and G" hidden>
+            <colgroup><col class="delta-domain-col"><col><col class="guide-points-col"></colgroup>
+            <thead><tr><th scope="col">Domain</th><th scope="col">Items gaining points</th><th scope="col">Δ vs GPT-5</th></tr></thead>
+            <tbody></tbody>
+            <tfoot><tr><th scope="row" colspan="2">Total gain across listed domains</th><td id="delta-total"></td></tr></tfoot>
+          </table>
         </article>
       </div>
     </section>

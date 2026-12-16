@@ -4,6 +4,7 @@ main:has(#memory-guide:not([hidden])) {
 }
 .guide-tools { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .guide-tools button { padding: 7px 11px; font-size: .84rem; }
+.score-links { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px 18px; }
 #guide-download { background: #253241; color: #edf2f9; }
 #guide-message { flex: 1; color: #b8c8d9; font-size: .8rem; }
 .guide-frame { overflow: hidden; }
@@ -42,6 +43,11 @@ main:has(#memory-guide:not([hidden])) {
 .guide-table tbody tr:hover { background: transparent; }
 .guide-sources { display: flex; align-items: center; gap: 12px; padding-top: 10px; font-size: 12px; color: #afc2d2; }
 .guide-sources a { font-size: inherit; color: #c7deee; text-decoration: underline; }
+#delta-table .delta-domain-col { width: 24%; }
+#delta-table tbody th, #delta-table tbody td { vertical-align: middle; padding-block: 12px; }
+#delta-table tbody .no-gain { color: #b7c6d2; font-weight: 450; }
+#delta-table tfoot th, #delta-table tfoot td { padding: 12px 10px; }
+#delta-table tfoot td { color: #f2cea0; }
 @media (max-width: 580px) {
   .guide-tools { flex-wrap: wrap; gap: 6px; }
   #guide-message:not(:empty) { order: 1; flex-basis: 100%; }
