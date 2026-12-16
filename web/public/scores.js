@@ -1,3 +1,5 @@
+import {drawDeltaTable} from './delta-subsections.js';
+
 const api = '/api/terminal';
 const el = id => document.getElementById(id);
 const columns = ['reference', 'codex', 'claude', 'agy'];
@@ -120,7 +122,7 @@ function draw({domains, models = {}, manual = {}}) {
   const totals = [0, 0, 0, 0];
   const manualTables = document.createDocumentFragment();
   const view = new URLSearchParams(location.search).get('view');
-  const deltaRows = document.createDocumentFragment();
+  const deltaDomains = [];
   let listedDelta = 0;
   let allScored = 0, allItems = 0, totalDelta = 0;
   for (const domain of domains) {
@@ -152,14 +154,7 @@ function draw({domains, models = {}, manual = {}}) {
       manualTables.append(manualDetail(domain, items, sections, scored, delta));
     }
     if (view === 'delta' && !['Long-Term Memory Storage', 'Long-Term Memory Retrieval'].includes(domain.domain)) {
-      const deltaRow = document.createElement('tr');
-      deltaRow.append(heading.cloneNode(true));
-      deltaRow.insertCell().textContent = gains.map(({item, points}) =>
-        item.section + ' ' + item.item.split(' (')[0] + ' +' + points).join(' · ');
-      const value = deltaRow.insertCell();
-      value.textContent = delta > 0 ? '+' + delta : '0';
-      value.classList.toggle('no-gain', !delta);
-      deltaRows.append(deltaRow);
+      deltaDomains.push({domain, items, gains, delta});
       listedDelta += delta;
     }
   }
@@ -196,7 +191,7 @@ function draw({domains, models = {}, manual = {}}) {
     if (showDelta) {
       el('guide-title').textContent = 'Deltas excluding F & G';
       card.querySelector('.guide-score span').textContent = 'Full AGI score';
-      el('delta-table').tBodies[0].replaceChildren(deltaRows);
+      drawDeltaTable(el('delta-table'), deltaDomains, el('delta-expand'));
       el('delta-total').textContent = listedDelta > 0 ? '+' + listedDelta : '0';
       card.dataset.filename = 'trio-astra-score-deltas.png';
       const other = el('guide-other-view');

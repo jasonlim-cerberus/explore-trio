@@ -5,6 +5,11 @@ const copy = document.getElementById('guide-copy');
 const download = document.getElementById('guide-download');
 
 function fitTable() {
+  if (card.classList.contains('with-subsections')) {
+    card.style.transform = 'none';
+    frame.style.height = 'auto';
+    return;
+  }
   const availableHeight = window.innerHeight - frame.getBoundingClientRect().top - 12;
   const scale = Math.min(1, frame.clientWidth / card.offsetWidth, Math.max(220, availableHeight) / card.offsetHeight);
   const left = (frame.clientWidth - card.offsetWidth * scale) / 2;
@@ -24,6 +29,7 @@ async function renderPng() {
     backgroundColor: '#141e2a', logging: false,
     onclone(doc, clone) {
       clone.style.transform = 'none';
+      clone.style.width = '1080px';
       clone.parentElement.style.cssText = 'height:auto;overflow:visible';
     },
   });

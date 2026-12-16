@@ -8,7 +8,7 @@
   <link rel="icon" href="/logos/cais.png">
   <link rel="stylesheet" href="/scores.css">
   <link rel="stylesheet" href="/memory-guide.css">
-  <script defer src="/scores.js"></script>
+  <script type="module" src="/scores.js"></script>
 </head>
 <body>
   <header><div class="masthead"><a href="/" class="brand"><img src="/logos/cais.png" alt="" width="28" height="28">Trio</a><a href="/">Open workspace <span aria-hidden="true">↗</span></a></div></header>
@@ -70,6 +70,7 @@
         <a href="/scores.html">← Scorecard</a>
         <a id="guide-other-view" href="/scores.html?view=delta">Deltas excluding F &amp; G</a>
         <span id="guide-message" role="status"></span>
+        <button type="button" id="delta-expand" aria-controls="delta-table" hidden>Expand all</button>
         <button type="button" id="guide-download">Download PNG</button>
         <button type="button" id="guide-copy">Copy image</button>
       </nav>
