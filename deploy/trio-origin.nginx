@@ -16,6 +16,12 @@ server {
     proxy_set_header Host $http_host;
     add_header Cache-Control no-store always;
 
+    location = /trio/public-scorecard {
+        limit_except GET { deny all; }
+        alias /var/lib/trio-public-scorecard/scorecard.json;
+        default_type application/json;
+    }
+
     location = /trio/identity {
         limit_except POST { deny all; }
         client_max_body_size 8k;

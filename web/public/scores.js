@@ -1,19 +1,11 @@
 import {drawDeltaTable} from './delta-subsections.js';
 
-const api = '/api/terminal';
 const el = id => document.getElementById(id);
 const columns = ['reference', 'codex', 'claude', 'agy'];
-let googleMode = false;
 
 function notice(message) {
   el('status').textContent = message;
   el('status').hidden = !message;
-}
-
-function signIn(message) {
-  el('login').hidden = googleMode;
-  el('google').hidden = !googleMode;
-  notice(message);
 }
 
 const raterHeaders = [...document.querySelectorAll('[data-rater]')];
@@ -200,70 +192,29 @@ function draw({domains, models = {}, manual = {}}) {
     }
     document.title = el('guide-title').textContent + ' · Trio';
     el('guide-score').textContent = manualTotal + ' / 100';
-    const tests = Object.values(manual).flat();
-    for (const label of el('memory-guide').querySelectorAll('[data-materials-for]')) {
-      const directory = tests.find(test => test.section === label.dataset.materialsFor)?.assetDirectory;
-      label.querySelector('span').textContent = directory ?? '';
-      label.hidden = !directory;
-    }
     import('./memory-guide.js');
   }
   notice('');
 }
 
-function readReport() {
-  el('login').hidden = el('google').hidden = el('retry').hidden = true;
-  notice('Loading scores…');
-  const url = new URL(api + '?view=scorecard', location.href);
-  url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const socket = new WebSocket(url);
-  socket.binaryType = 'arraybuffer';
-  const decoder = new TextDecoder();
-  let data = '';
-  socket.onmessage = ({data:chunk}) => {
-    if (chunk instanceof ArrayBuffer) data += decoder.decode(chunk, {stream:true});
-  };
-  socket.onclose = ({code}) => {
-    if (code === 4401) return signIn('Sign in to view this workspace’s scores.');
-    if (code === 1000) {
-      try { draw(JSON.parse(data + decoder.decode())); return; } catch {}
-    }
-    notice(code === 4404 ? 'This scorecard is unavailable in this workspace.' : 'The scores could not be loaded.');
-    el('retry').hidden = false;
-  };
-}
-
 async function start() {
   el('retry').hidden = true;
+  notice('Loading scores…');
   try {
-    const response = await fetch(api, {cache:'no-store'});
-    if (!response.ok) throw Error();
-    const state = await response.json();
-    if (!state.configured) throw Error();
-    googleMode = !!state.google;
-    if (state.session) readReport();
-    else signIn('Sign in to view this workspace’s scores.');
+    const response = await fetch('/api/scorecard', {cache:'no-store'});
+    if (!response.ok) throw Error('Unavailable');
+    draw(await response.json());
   } catch {
-    notice('The workspace is unavailable.');
+    notice('The scorecard could not be loaded.');
     el('retry').hidden = false;
   }
 }
-el('login').onsubmit = async event => {
-  event.preventDefault();
-  const button = el('login').querySelector('button');
-  button.disabled = true;
-  try {
-    const result = await fetch(api, {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({password:el('password').value})});
-    if (!result.ok) throw Error((await result.json()).error || 'Sign-in failed.');
-    el('password').value = '';
-    readReport();
-  } catch (error) { notice(error.message); }
-  finally { button.disabled = false; }
-};
-el('google').onclick = () => {
-  sessionStorage.setItem('trio-signin-return', location.href);
-  location.assign('/signin.html');
-};
+
 el('retry').onclick = start;
-start();
+const locationUrl = new URL(location.href);
+if (['/', '/index.html'].includes(locationUrl.pathname) && locationUrl.searchParams.has('session')) {
+  locationUrl.pathname = '/workspace.html';
+  location.replace(locationUrl.href);
+} else {
+  start();
+}

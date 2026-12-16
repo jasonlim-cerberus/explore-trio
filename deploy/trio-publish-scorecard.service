@@ -1,0 +1,16 @@
+[Unit]
+Description=Publish read-only Trio scorecard data
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/trio/app/trio-publish-scorecard.py
+StateDirectory=trio-public-scorecard
+StateDirectoryMode=0755
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateNetwork=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

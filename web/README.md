@@ -14,7 +14,9 @@ Run `npm ci && npm run build` with Node 24. Deploy with `vercel deploy --prod` f
 
 ## Explore Trio production
 
-`/scores.html` displays the individual GPT-6 Astra estimates from the December 14 Trio session. The authenticated user's VM serves `/var/lib/trio-reports/gpt-6-astra.json` through a read-only channel. The report contains a `domains` array with the domain name in `domain` and integer scores in `reference`, `codex`, `claude`, and `agy`. Totals are calculated from those rows.
+`/scores.html` displays the individual GPT-6 Astra estimates from the December 14 Trio session. The home page and all three scorecard views read the primary VM’s public score projection through `GET /api/scorecard`. Model sessions open at `/workspace.html` after sign-in. The report contains a `domains` array with the domain name in `domain` and integer scores in `reference`, `codex`, `claude`, and `agy`. Totals are calculated from those rows.
+
+On the primary VM, install `deploy/trio-publish-scorecard.py` in `/opt/trio/app/` and enable its systemd service and path units. The path watches `/var/lib/trio-reports/gpt-6-astra.json` and the publisher writes the public fields to `/var/lib/trio-public-scorecard/scorecard.json`. Label that output directory and its contents `httpd_sys_content_t` on SELinux systems. The NGINX origin serves the single published file to the Vercel client over mutual TLS.
 
 Optional `manual` entries are grouped by domain name. Each entry has an `item`, appendix `section`, `agent` confidence (Yes, No, or Unsure), `points`, and `max`. Use `null` for an unscored item or an unspecified maximum. An optional `outcome` labels a recorded score, and an optional `note` explains the item. The Manual scores panel lists every supplied item by domain and counts entries with recorded scores. It displays appendix subsections and their children together.
 

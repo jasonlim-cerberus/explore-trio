@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh the public scorecard when the primary report changes
+
+[Path]
+PathChanged=/var/lib/trio-reports/gpt-6-astra.json
+
+[Install]
+WantedBy=multi-user.target

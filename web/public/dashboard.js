@@ -106,7 +106,7 @@ async function search(append = false) {
     if (visibleSearch.room) url.searchParams.set('session',visibleSearch.room);
     else url.searchParams.delete('session');
     history.replaceState(null, '', url);
-    el('workspace').href = visibleSearch.room ? '/?session=' + encodeURIComponent(visibleSearch.room) : '/';
+    el('workspace').href = visibleSearch.room ? '/workspace.html?session=' + encodeURIComponent(visibleSearch.room) : '/workspace.html';
     el('results').replaceChildren();
     cursor = null;
   }
