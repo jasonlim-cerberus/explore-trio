@@ -3,6 +3,7 @@ import { cp, mkdir } from 'node:fs/promises';
 await cp('public', 'dist', { recursive: true });
 await mkdir('dist/vendor', { recursive: true });
 for (const [source, dest] of [
+  ['html2canvas/dist/html2canvas.min.js', 'html2canvas.min.js'],
   ['markdown-it/dist/markdown-it.min.js', 'markdown-it.min.js'],
   ['@xterm/xterm/lib/xterm.js', 'xterm.js'],
   ['@xterm/xterm/css/xterm.css', 'xterm.css'],

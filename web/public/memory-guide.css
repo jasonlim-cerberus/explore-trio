@@ -1,0 +1,48 @@
+main:has(#memory-guide:not([hidden])) {
+  width: min(1080px, calc(100% - 24px));
+  padding-block: 12px;
+}
+.guide-tools { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.guide-tools button { padding: 7px 11px; font-size: .84rem; }
+#guide-download { background: #253241; color: #edf2f9; }
+#guide-message { flex: 1; color: #b8c8d9; font-size: .8rem; }
+.guide-frame { overflow: hidden; }
+#memory-card {
+  width: 1080px;
+  transform-origin: top left;
+  padding: 22px 26px 14px;
+  border: 1px solid #3a4a5a;
+  border-radius: 12px;
+  background: #141e2a;
+  color: #eef4fa;
+}
+.guide-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.guide-heading p, .guide-score span { margin: 0; font: 600 13px/1.3 system-ui, sans-serif; color: #a6bed2; }
+#guide-title { margin: 2px 0 0; font: 400 37px/1.14 'Source Serif', Georgia, serif; text-align: left; }
+.guide-score { text-align: right; }
+.guide-score strong { display: block; margin-top: 2px; font: 600 25px/1.15 system-ui, sans-serif; }
+.guide-table { border-block: 1px solid #526375; }
+.guide-table .guide-item-col { width: 18%; }
+.guide-table .guide-points-col { width: 11%; }
+.guide-table thead th { padding: 6px 10px; background: #1d2b39; color: #bbcad8; font: 600 12px/1.15 system-ui, sans-serif; text-align: left; }
+.guide-table th:last-child, .guide-table td:last-child { text-align: right; }
+.guide-table tbody .guide-group th {
+  padding: 8px 10px;
+  background: #213b4b;
+  color: #d8eeff;
+  font: 400 14px/1.35 system-ui, sans-serif;
+  text-align: left;
+}
+.guide-group b { margin-right: 9px; }
+.guide-table tbody th, .guide-table tbody td { padding: 9px 10px; border-color: #344352; text-align: left; vertical-align: top; }
+.guide-table tbody th { font: 600 15px/1.35 system-ui, sans-serif; color: #e3ebf4; }
+.guide-table tbody td { font: 400 15px/1.36 system-ui, sans-serif; color: #d6e0e9; }
+.guide-table tbody td:last-child { text-align: right; color: #f2cea0; font: 650 17px/1.25 system-ui, sans-serif; }
+.guide-table small { display: block; margin-top: 3px; font: 450 12px/1.3 system-ui, sans-serif; color: #aec2d3; }
+.guide-table tbody tr:hover { background: transparent; }
+.guide-sources { display: flex; align-items: center; gap: 12px; padding-top: 10px; font-size: 12px; color: #afc2d2; }
+.guide-sources a { font-size: inherit; color: #c7deee; text-decoration: underline; }
+@media (max-width: 580px) {
+  .guide-tools { flex-wrap: wrap; gap: 6px; }
+  #guide-message:not(:empty) { order: 1; flex-basis: 100%; }
+}

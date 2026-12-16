@@ -169,7 +169,20 @@ function draw({domains, models = {}, manual = {}}) {
     header.querySelector('[role="tooltip"]').textContent = typeof name === 'string' ? name : '';
     header.querySelector('button').disabled = !name;
   }
-  el('report').hidden = false;
+  const showMemory = new URLSearchParams(location.search).get('view') === 'memory';
+  el('report').hidden = el('score-title').hidden = showMemory;
+  el('memory-guide').hidden = !showMemory;
+  if (showMemory) {
+    document.title = 'Long-term memory tests · Trio';
+    el('guide-score').textContent = manualTotal + ' / 100';
+    const tests = Object.values(manual).flat();
+    for (const label of el('memory-guide').querySelectorAll('[data-materials-for]')) {
+      const directory = tests.find(test => test.section === label.dataset.materialsFor)?.assetDirectory;
+      label.querySelector('span').textContent = directory ?? '';
+      label.hidden = !directory;
+    }
+    import('./memory-guide.js');
+  }
   notice('');
 }
 
