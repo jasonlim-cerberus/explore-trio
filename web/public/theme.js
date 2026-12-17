@@ -10,7 +10,7 @@
     const theme = preference === 'system' ? (system.matches ? 'dark' : 'light') : preference;
     root.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'light' ? '#f8fafc' : '#10151d';
+    if (meta) meta.content = theme === 'light' ? '#ffffff' : '#10151d';
     if (picker) picker.value = preference;
     window.dispatchEvent(new Event('trio-theme-change'));
   }
