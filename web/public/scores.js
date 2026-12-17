@@ -40,6 +40,10 @@ function parentOf(section) {
   return section.split('.').slice(0, -1).join('.');
 }
 
+function signed(points) {
+  return points > 0 ? '+' + points : String(points);
+}
+
 function sectionGains(items, sections) {
   const gains = [];
   for (const item of items) {
@@ -60,13 +64,16 @@ function manualDetail(domain, items, sections, scored, delta) {
   const table = el('manual-table').content.querySelector('table').cloneNode(true);
   const parents = new Set(items.map(item => parentOf(item.section)));
   table.caption.querySelector('.domain-name').textContent = domain.domain;
-  table.caption.querySelector('.delta-value').textContent = delta > 0 ? '+' + delta : '0';
+  table.caption.querySelector('.domain-scores').textContent = 'GPT-5 ' + domain.reference + '/10 → Astra ' + (domain.reference + delta) + '/10 · Δ';
+  table.caption.querySelector('.delta-value').textContent = signed(delta);
   table.caption.querySelector('.delta-progress').textContent = scored + ' of ' + items.length + ' scored';
   const baselineItems = (domain.baselineItems ?? []).filter(item => !sections.has(item.section));
   for (const item of [...baselineItems, ...items]) {
     const row = table.tBodies[0].insertRow();
     row.classList.toggle('parent-item', parents.has(item.section));
-    row.classList.toggle('child-item', sections.has(parentOf(item.section)));
+    const parent = parentOf(item.section);
+    const isChild = sections.has(parent);
+    row.classList.toggle('child-item', isChild);
     const name = document.createElement('th');
     name.scope = 'row';
     name.textContent = item.item;
@@ -78,6 +85,7 @@ function manualDetail(domain, items, sections, scored, delta) {
     row.append(name);
     row.insertCell().textContent = item.section;
     const points = row.insertCell();
+    const change = row.insertCell();
     if (!sections.has(item.section)) {
       row.classList.add('baseline-item');
       const label = document.createElement('small');
@@ -90,13 +98,21 @@ function manualDetail(domain, items, sections, scored, delta) {
       points.append('Unscored', limit);
     } else {
       const baseline = item.gpt5Points ?? item.gpt5GroupPoints;
-      if (Number.isInteger(baseline) && Number.isInteger(item.max)) {
+      if (!isChild && Number.isInteger(baseline) && Number.isInteger(item.max)) {
         const comparison = document.createElement('small');
         const max = baseline + item.max;
-        comparison.textContent = 'GPT-5 ' + baseline + '/' + max + ' · Δ ' + (item.points > 0 ? '+' : '') + item.points;
+        comparison.textContent = 'GPT-5 ' + baseline + '/' + max;
         points.append((baseline + item.points) + ' / ' + max, comparison);
       } else {
         points.textContent = item.max === null ? String(item.points) : item.points + ' / ' + item.max;
+      }
+      // Parent rows store gains. Subtests store raw scores and may share a group baseline.
+      if (!isChild || Number.isInteger(item.gpt5Points)) {
+        const gain = isChild ? item.points - item.gpt5Points : item.points;
+        change.textContent = signed(gain);
+        change.classList.toggle('gain', gain > 0);
+      } else {
+        change.textContent = 'In ' + parent;
       }
       if (item.outcome) {
         const outcome = document.createElement('small');
@@ -106,6 +122,29 @@ function manualDetail(domain, items, sections, scored, delta) {
     }
   }
   return table;
+}
+
+function addDeltaDisclosure(rows, row, domain, label, detail) {
+  const panel = document.createElement('tr');
+  panel.hidden = true;
+  panel.id = 'manual-' + domain.domain.toLowerCase().replaceAll(' ', '-');
+  panel.className = 'domain-detail';
+  const content = panel.insertCell();
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'delta-toggle';
+  button.textContent = label;
+  button.setAttribute('aria-label', domain.domain + ', manual delta ' + label);
+  button.setAttribute('aria-expanded', 'false');
+  button.setAttribute('aria-controls', panel.id);
+  row.insertCell().append(button);
+  content.colSpan = row.cells.length;
+  content.append(detail ?? ('GPT-5 and Astra both score ' + domain.reference + '/10. No separate manual tests are recorded for this section.'));
+  button.onclick = () => {
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded', String(!panel.hidden));
+  };
+  rows.append(row, panel);
 }
 
 function draw({domains, models = {}, manual = {}}) {
@@ -132,19 +171,22 @@ function draw({domains, models = {}, manual = {}}) {
       if (!index) cell.className = 'reference';
       cell.textContent = score;
     });
-    rows.append(row);
     const items = manual[domain.domain] ?? [];
     const sections = new Set(items.map(item => item.section));
     const gains = sectionGains(items, sections);
     const gain = gains.reduce((sum, entry) => sum + entry.points, 0);
     const delta = Math.max(0, Math.min(10 - domain.reference, gain));
     totalDelta += delta;
-    if (items.length) {
-      const scored = items.filter(item => item.points !== null).length;
+    const scored = items.filter(item => item.points !== null).length;
+    let detail;
+    if (items.length || domain.baselineItems?.length) {
       allScored += scored;
       allItems += items.length;
-      manualTables.append(manualDetail(domain, items, sections, scored, delta));
+      detail = manualDetail(domain, items, sections, scored, delta);
+      manualTables.append(detail.cloneNode(true));
     }
+    const label = items.length && !scored ? 'Pending' : signed(delta);
+    addDeltaDisclosure(rows, row, domain, label, detail);
     if (view === 'delta' && !['Long-Term Memory Storage', 'Long-Term Memory Retrieval'].includes(domain.domain)) {
       deltaDomains.push({domain, items, gains, delta});
       listedDelta += delta;
@@ -157,6 +199,8 @@ function draw({domains, models = {}, manual = {}}) {
   const manualTotal = baseline + totalDelta;
   const progress = allScored + ' of ' + allItems + ' items scored';
   el('manual-total').textContent = manualTotal;
+  el('summary-delta').textContent = signed(totalDelta) + ' vs GPT-5';
+  manualToggle.setAttribute('aria-label', 'Manual scores, ' + el('summary-delta').textContent);
   el('manual-dialog-total').textContent = manualTotal + ' / 100 · +' + totalDelta + ' vs GPT-5';
   el('manual-progress').textContent = progress;
   el('manual-summary').hidden = allItems === 0;
@@ -167,6 +211,15 @@ function draw({domains, models = {}, manual = {}}) {
     if (!index) cell.className = 'reference';
     cell.textContent = value;
   });
+  const totalButton = document.createElement('button');
+  totalButton.type = 'button';
+  totalButton.className = 'delta-toggle';
+  totalButton.textContent = signed(totalDelta);
+  totalButton.setAttribute('aria-label', 'Open all manual scores, total delta ' + signed(totalDelta));
+  totalButton.setAttribute('aria-haspopup', 'dialog');
+  totalButton.setAttribute('aria-controls', 'manual-dialog');
+  totalButton.onclick = () => manualToggle.click();
+  total.insertCell().append(totalButton);
   for (const header of raterHeaders) {
     const name = models[header.dataset.rater];
     header.querySelector('[role="tooltip"]').textContent = typeof name === 'string' ? name : '';
