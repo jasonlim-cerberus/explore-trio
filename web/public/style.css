@@ -1,12 +1,11 @@
 :root {
-  color-scheme: light;
   font: 16px/1.5 system-ui, sans-serif;
-  color: #211b31;
-  background: #f7f6fb;
-  --muted: #655d75;
-  --line: #e5e0ed;
-  --accent: #5635ad;
-  --surface: #fff;
+  color: var(--ink);
+  background: var(--page);
+  --muted: var(--secondary-ink);
+  --line: var(--rule-color);
+  --accent: var(--blue-ink);
+  --surface: var(--panel);
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; }
@@ -16,6 +15,7 @@ header {
   padding: .55rem clamp(1rem, 4vw, 3.25rem); border-bottom: 1px solid var(--line); background: var(--surface);
 }
 #status { margin-left: auto; font-size: .8rem; color: var(--muted); }
+header > img + #theme-picker { margin-inline-start: auto; }
 button, input, textarea, select { font: inherit; }
 button, summary { cursor: pointer; }
 button:disabled { opacity: .54; cursor: default; }
@@ -28,7 +28,7 @@ h1 { font-size: clamp(1.6rem, 3vw, 2.4rem); letter-spacing: -.045em; line-height
 .card p { color: var(--muted); margin-top: .4rem; }
 .card label { display: block; font-size: .88rem; margin-bottom: .4rem; }
 #password, #session-name { width: 100%; background: white; border: 1px solid #9f96ad; padding: .65rem; border-radius: .5rem; }
-#join, #send, #create-session, .action { background: var(--accent); color: white; border: 0; border-radius: .55rem; padding: .55rem .95rem; font-weight: 650; }
+#join, #send, #create-session, .action { background: var(--action-bg); color: var(--action-ink); border: 0; border-radius: .55rem; padding: .55rem .95rem; font-weight: 650; }
 #join, .action { display: block; width: 100%; margin-top: .85rem; text-decoration: none; }
 #join { background: #00adff; color: #06283b; }
 #join:hover:enabled { background: #009fe9; }
@@ -82,8 +82,7 @@ dialog label span, #session-error { color: var(--muted); font-size: .83rem; }
   --syn-sans: system-ui, sans-serif;
   color: var(--syn-ink); background: var(--syn-paper);
 }
-.terminal-workspace :is(.synthesis, #synthesis-reader) {
-  color-scheme: dark;
+:root[data-theme="dark"] :is(.synthesis, #synthesis-reader) {
   --syn-paper: #192127; --syn-ink: #dee7ec; --syn-heading: #f2f7fa; --syn-muted: #acbec9;
   --syn-line: #354651; --syn-accent: #83d3fa; --syn-wash: #213b4b; --syn-code: #25323b;
   --syn-control-line: #637d8d;
@@ -205,7 +204,7 @@ fieldset input:focus-visible + span { outline: 2px solid var(--accent); outline-
 body:has(#workspace.terminal-workspace:not([hidden])) { height: 100dvh; min-height: 0; }
 #workspace.terminal-workspace { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; padding: 0; }
 .terminal-workspace .workspace-bar { flex: none; margin: 0; padding: .45rem clamp(.65rem, 2vw, 1.5rem); }
-#terminal { flex: 1; min-height: 0; width: 100%; overflow: hidden; background: #101312; }
+#terminal { flex: 1; min-height: 0; width: 100%; overflow: hidden; background: var(--terminal-bg); }
 #terminal > .xterm { height: 100%; padding: .25rem; }
 details { border-top: 1px solid var(--line); }
 .card details { margin-top: 1.2rem; padding-top: .8rem; }

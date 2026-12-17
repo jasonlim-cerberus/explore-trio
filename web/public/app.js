@@ -611,8 +611,21 @@ function openView(mode) {
   if (view === 'terminal') mountTerminal();
   connect();
 }
+function terminalColors() {
+  const colors = getComputedStyle(document.documentElement);
+  return {
+    background: colors.getPropertyValue('--terminal-bg').trim(),
+    foreground: colors.getPropertyValue('--ink').trim(),
+    cursor: colors.getPropertyValue('--ink').trim(),
+    cursorAccent: colors.getPropertyValue('--terminal-bg').trim(),
+    selectionBackground: colors.getPropertyValue('--terminal-selection').trim(),
+  };
+}
+window.addEventListener('trio-theme-change', () => {
+  if (terminal) terminal.options.theme = terminalColors();
+});
 function mountTerminal() {
-  terminal = new Terminal({theme:{background:'#101312'},fontFamily:'ui-monospace, monospace',fontSize:matchMedia('(max-width: 600px)').matches ? 12 : 14,allowProposedApi:false});
+  terminal = new Terminal({theme:terminalColors(),minimumContrastRatio:4.5,fontFamily:'ui-monospace, monospace',fontSize:matchMedia('(max-width: 600px)').matches ? 12 : 14,allowProposedApi:false});
   fit = new FitAddon.FitAddon();
   terminal.loadAddon(fit);
   terminal.open($('terminal'));

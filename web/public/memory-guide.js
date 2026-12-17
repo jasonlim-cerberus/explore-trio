@@ -26,7 +26,7 @@ async function renderPng() {
   await document.fonts.ready;
   const canvas = await window.html2canvas(card, {
     scale: 2, windowWidth: 1280, windowHeight: 900,
-    backgroundColor: '#141e2a', logging: false,
+    backgroundColor: getComputedStyle(card).backgroundColor, logging: false,
     onclone(doc, clone) {
       clone.style.transform = 'none';
       clone.style.width = '1080px';

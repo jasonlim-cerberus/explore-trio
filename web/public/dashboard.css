@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif;color:CanvasText;background:Canvas}
+:root{font:16px/1.5 system-ui,sans-serif;color:CanvasText;background:Canvas}
 *{box-sizing:border-box}body{margin:0}main{width:min(100% - 2rem,64rem);margin:2rem auto 5rem}h1{font-size:2rem;margin:.5rem 0 1.3rem}
 a{color:LinkText}form{display:flex;align-items:end;flex-wrap:wrap;gap:.75rem}label{display:grid;gap:.22rem;font-size:.87rem;font-weight:550;min-width:0}
 .query{flex:1 1 13rem}select,input,button{font:inherit;padding:.55rem .7rem;border:1px solid color-mix(in srgb, CanvasText 36%, Canvas);border-radius:.35rem;background:Canvas;color:CanvasText}
@@ -36,3 +36,5 @@ details{border-top:1px solid color-mix(in srgb,CanvasText 23%,Canvas);padding:.8
 #job-history details{border:0;padding:.15rem 0}
 .job-result>strong{display:block;margin-top:.6rem}
 .job-answer{white-space:pre-wrap}
+
+header #theme-picker { float: right; }

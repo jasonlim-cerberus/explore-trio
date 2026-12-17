@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10141b"><title>Explore Trio</title>
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/theme.css">
   <link rel="icon" type="image/png" href="/logos/cais.png"><link rel="stylesheet" href="/vendor/xterm.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/trio-layout.css">
   <script defer src="/vendor/xterm.js"></script><script defer src="/vendor/fit.js"></script><script defer src="/vendor/markdown-it.min.js"></script><script defer src="/synthesis.js"></script><script defer src="/app.js"></script>
 </head>
 <body>
-<header><img src="/logos/cais.png" alt="Center for AI Safety" width="36" height="36"><span id="status" role="status"></span><button id="logout" hidden>Sign out</button></header>
+<header><img src="/logos/cais.png" alt="Center for AI Safety" width="36" height="36"><span id="status" role="status"></span><button id="logout" hidden>Sign out</button><select id="theme-picker" aria-label="Color theme" hidden></select></header>
 <main id="entry">
   <section class="card"><h1>Open your workspace</h1>
   <button id="google-signin" hidden>Continue with Google</button>
