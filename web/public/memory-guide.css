@@ -57,6 +57,7 @@ main:has(#memory-guide:not([hidden])) {
 #delta-table .delta-details th { padding-left: 20px; }
 #delta-table .delta-details .subtest { padding-left: 36px; }
 #delta-table .delta-details td:last-child { font-weight: 600; }
+#delta-table .delta-details .credited-gain { background: var(--gold-wash); color: var(--gold-ink); }
 .with-subsections #delta-table .delta-domain-col { width: 40%; }
 .with-subsections #delta-table th:has(.domain-toggle[aria-expanded=true]) + td span { display: none; }
 @media (max-width: 580px) {

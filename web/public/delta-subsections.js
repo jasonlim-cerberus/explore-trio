@@ -98,6 +98,7 @@ function appendDetail(body, section, name, item, group, gains) {
   row.append(heading);
   const status = row.insertCell();
   const delta = row.insertCell();
+  const credit = gains.find(entry => entry.item.section === section);
   if (!item) {
     const children = gains.filter(entry => entry.item.section.startsWith(section + '.'));
     if (children.length) {
@@ -115,6 +116,10 @@ function appendDetail(body, section, name, item, group, gains) {
     } else if (item.points !== null) {
       delta.textContent = formatDelta(item.points);
     }
+  }
+  if (credit) {
+    delta.classList.add('credited-gain');
+    delta.textContent = formatDelta(credit.points);
   }
   if (item?.note) {
     const note = document.createElement('small');
