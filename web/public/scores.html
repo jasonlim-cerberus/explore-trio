@@ -34,18 +34,13 @@
         </nav>
       </div>
       <table id="score-table">
-        <caption class="sr-only">GPT-5 scores, three estimates for GPT-6 Astra, and clickable manual deltas over GPT-5. Domain scores are out of ten.</caption>
+        <caption class="sr-only">GPT-5 baseline scores, current manual GPT-6 Astra scores, and clickable manual deltas over GPT-5. Domain scores are out of ten.</caption>
         <thead>
-          <tr class="groups">
-            <th rowspan="2" scope="col" class="domain">Cognitive domain</th>
-            <th rowspan="2" scope="col" class="baseline">GPT-5</th>
-            <th colspan="3" scope="colgroup">GPT-6 Astra estimates</th>
-            <th rowspan="2" scope="col" class="manual-col">Manual Δ<br><small>vs GPT-5</small></th>
-          </tr>
-          <tr class="raters">
-            <th scope="col" data-rater="codex"><button type="button" aria-describedby="model-codex">Codex</button><span id="model-codex" role="tooltip" hidden></span></th>
-            <th scope="col" data-rater="claude"><button type="button" aria-describedby="model-claude">Claude</button><span id="model-claude" role="tooltip" hidden></span></th>
-            <th scope="col" data-rater="agy"><button type="button" aria-label="Antigravity" aria-describedby="model-agy"><span class="long-name">Antigravity</span><span class="short-name">Agy</span></button><span id="model-agy" role="tooltip" hidden></span></th>
+          <tr>
+            <th scope="col" class="domain">Cognitive domain</th>
+            <th scope="col" class="baseline">GPT-5</th>
+            <th scope="col">GPT-6 Astra<br><small>Manual score</small></th>
+            <th scope="col" class="manual-col">Manual Δ<br><small>vs GPT-5</small></th>
           </tr>
         </thead>
         <tbody></tbody>

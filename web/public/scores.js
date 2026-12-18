@@ -1,29 +1,11 @@
 import {drawDeltaTable} from './delta-subsections.js';
 
 const el = id => document.getElementById(id);
-const columns = ['reference', 'codex', 'claude', 'agy'];
 
 function notice(message) {
   el('status').textContent = message;
   el('status').hidden = !message;
 }
-
-const raterHeaders = [...document.querySelectorAll('[data-rater]')];
-function showModel(header) {
-  for (const cell of raterHeaders) {
-    const tip = cell.querySelector('[role="tooltip"]');
-    tip.hidden = cell !== header || !tip.textContent;
-  }
-}
-for (const header of raterHeaders) {
-  const button = header.querySelector('button');
-  header.onpointerenter = event => { if (event.pointerType !== 'touch') showModel(header); };
-  header.onpointerleave = () => { if (!button.matches(':focus-visible')) showModel(null); };
-  button.onfocus = button.onclick = () => showModel(header);
-  button.onblur = () => showModel(null);
-}
-document.addEventListener('pointerdown', event => { if (!event.target.closest('[data-rater]')) showModel(null); });
-document.addEventListener('keydown', event => { if (event.key === 'Escape') showModel(null); });
 
 const manualToggle = el('manual-toggle');
 const manualDialog = el('manual-dialog');
@@ -199,10 +181,10 @@ function addDeltaDisclosure(rows, row, domain, label, detail, gains) {
   rows.append(panel);
 }
 
-function draw({domains, models = {}, manual = {}}) {
+function draw({domains, manual = {}}) {
   if (!Array.isArray(domains) || domains.length !== 10) throw Error('Incomplete report');
   const rows = document.createDocumentFragment();
-  const totals = [0, 0, 0, 0];
+  let baseline = 0;
   const manualTables = document.createDocumentFragment();
   const view = new URLSearchParams(location.search).get('view');
   const deltaDomains = [];
@@ -215,19 +197,18 @@ function draw({domains, models = {}, manual = {}}) {
     heading.scope = 'row';
     heading.textContent = domain.domain;
     row.append(heading);
-    columns.forEach((key, index) => {
-      const score = domain[key];
-      if (!Number.isInteger(score) || score < 0 || score > 10) throw Error('Invalid score');
-      totals[index] += score;
-      const cell = row.insertCell();
-      if (!index) cell.className = 'reference';
-      cell.textContent = score;
-    });
+    const reference = domain.reference;
+    if (!Number.isInteger(reference) || reference < 0 || reference > 10) throw Error('Invalid baseline');
+    baseline += reference;
+    const baselineCell = row.insertCell();
+    baselineCell.className = 'reference';
+    baselineCell.textContent = reference;
     const items = manual[domain.domain] ?? [];
     const sections = new Set(items.map(item => item.section));
     const gains = sectionGains(items, sections);
     const gain = gains.reduce((sum, entry) => sum + entry.points, 0);
     const delta = Math.max(0, Math.min(10 - domain.reference, gain));
+    row.insertCell().textContent = reference + delta;
     totalDelta += delta;
     const scored = items.filter(item => item.points !== null).length;
     let detail;
@@ -247,7 +228,6 @@ function draw({domains, models = {}, manual = {}}) {
   const table = el('score-table');
   table.tBodies[0].replaceChildren(rows);
   el('manual-domains').replaceChildren(manualTables);
-  const baseline = totals[0];
   const manualTotal = baseline + totalDelta;
   const progress = allScored + ' of ' + allItems + ' items scored';
   el('manual-total').textContent = manualTotal;
@@ -258,11 +238,10 @@ function draw({domains, models = {}, manual = {}}) {
   el('manual-summary').hidden = allItems === 0;
   const total = table.tFoot.rows[0];
   total.replaceChildren(total.firstElementChild);
-  totals.forEach((value, index) => {
-    const cell = total.insertCell();
-    if (!index) cell.className = 'reference';
-    cell.textContent = value;
-  });
+  const baselineCell = total.insertCell();
+  baselineCell.className = 'reference';
+  baselineCell.textContent = baseline;
+  total.insertCell().textContent = manualTotal;
   const totalButton = document.createElement('button');
   totalButton.type = 'button';
   totalButton.className = 'delta-toggle';
@@ -272,11 +251,6 @@ function draw({domains, models = {}, manual = {}}) {
   totalButton.setAttribute('aria-controls', 'manual-dialog');
   totalButton.onclick = () => manualToggle.click();
   total.insertCell().append(totalButton);
-  for (const header of raterHeaders) {
-    const name = models[header.dataset.rater];
-    header.querySelector('[role="tooltip"]').textContent = typeof name === 'string' ? name : '';
-    header.querySelector('button').disabled = !name;
-  }
   const sharing = view === 'memory' || view === 'delta';
   el('report').hidden = el('score-title').hidden = sharing;
   el('memory-guide').hidden = !sharing;
